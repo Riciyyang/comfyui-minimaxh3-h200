@@ -21,7 +21,9 @@ jobs:
 
       - name: Free disk space on GitHub runner for CUDA 12.8 PyTorch image
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
+                      /usr/local/share/boost /usr/share/swift /usr/local/share/chromium /usr/local/share/powershell
+          docker system prune -af || true
           df -h
 
       - name: Set up Docker Buildx
@@ -47,4 +49,4 @@ jobs:
           tags: |
             ghcr.io/${{ steps.meta.outputs.owner }}/noveltovideo-h200:${{ github.event.inputs.image_tag || 'latest' }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=min

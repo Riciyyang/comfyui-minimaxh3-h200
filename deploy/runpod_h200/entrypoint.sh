@@ -52,27 +52,33 @@ if command -v nvidia-smi >/dev/null 2>&1; then
     VRAM_MIB=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1 | xargs || echo "0")
 fi
 
-if [ "${NTV_H3_TIER:-auto}" = "auto" ]; then
+if [ "${NTV_H3_TIER:-auto}" = "auto" ] || [ -z "${NTV_H3_TIER:-}" ]; then
     if [ "${VRAM_MIB}" -ge 120000 ]; then
         export NTV_H3_TIER="full_bf16"
-        export NTV_COMFY_VRAM_MODE="${NTV_COMFY_VRAM_MODE:-highvram}"
-        export NTV_VIDEO_ENGINE="${NTV_VIDEO_ENGINE:-minimax_h3}"
+        AUTO_VRAM_MODE="highvram"
+        AUTO_VIDEO_ENGINE="minimax_h3"
     elif [ "${VRAM_MIB}" -ge 70000 ]; then
         export NTV_H3_TIER="full_bf16"
-        export NTV_COMFY_VRAM_MODE="${NTV_COMFY_VRAM_MODE:-normalvram}"
-        export NTV_VIDEO_ENGINE="${NTV_VIDEO_ENGINE:-minimax_h3}"
+        AUTO_VRAM_MODE="normalvram"
+        AUTO_VIDEO_ENGINE="minimax_h3"
     elif [ "${VRAM_MIB}" -ge 30000 ]; then
         export NTV_H3_TIER="pruned_fp8"
-        export NTV_COMFY_VRAM_MODE="${NTV_COMFY_VRAM_MODE:-normalvram}"
-        export NTV_VIDEO_ENGINE="${NTV_VIDEO_ENGINE:-minimax_h3_turbo}"
+        AUTO_VRAM_MODE="normalvram"
+        AUTO_VIDEO_ENGINE="minimax_h3_turbo"
     elif [ "${VRAM_MIB}" -ge 20000 ]; then
         export NTV_H3_TIER="pruned_w6a8"
-        export NTV_COMFY_VRAM_MODE="${NTV_COMFY_VRAM_MODE:-normalvram}"
-        export NTV_VIDEO_ENGINE="${NTV_VIDEO_ENGINE:-minimax_h3_turbo}"
+        AUTO_VRAM_MODE="normalvram"
+        AUTO_VIDEO_ENGINE="minimax_h3_turbo"
     else
         export NTV_H3_TIER="wan22"
-        export NTV_COMFY_VRAM_MODE="${NTV_COMFY_VRAM_MODE:-normalvram}"
-        export NTV_VIDEO_ENGINE="${NTV_VIDEO_ENGINE:-wan22}"
+        AUTO_VRAM_MODE="normalvram"
+        AUTO_VIDEO_ENGINE="wan22"
+    fi
+    if [ "${NTV_COMFY_VRAM_MODE:-auto}" = "auto" ] || [ -z "${NTV_COMFY_VRAM_MODE:-}" ]; then
+        export NTV_COMFY_VRAM_MODE="${AUTO_VRAM_MODE}"
+    fi
+    if [ "${NTV_VIDEO_ENGINE:-auto}" = "auto" ] || [ -z "${NTV_VIDEO_ENGINE:-}" ]; then
+        export NTV_VIDEO_ENGINE="${AUTO_VIDEO_ENGINE}"
     fi
 fi
 echo "[NTV-CLOUD] Detected GPU : ${GPU_NAME} (${VRAM_MIB} MiB)"
