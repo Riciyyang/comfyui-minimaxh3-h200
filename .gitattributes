@@ -1,0 +1,5 @@
+# Ensure Linux shell scripts and Dockerfiles always keep LF line endings inside Docker containers
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
