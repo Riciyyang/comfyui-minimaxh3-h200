@@ -1,0 +1,42 @@
+# Heavy model weights & runtime binaries (NEVER push to GitHub)
+models/
+runtime/
+envs/
+cache/
+downloads/
+
+# Upstream cloned repos (Dockerfile clones ComfyUI & custom nodes at pinned commits during build)
+ComfyUI/
+tools/
+
+# Local personal character assets, datasets, trainings, and rendered outputs (transfer via Global Volume / pack_local_assets.ps1)
+assets/
+datasets/
+training/
+projects/
+outputs/
+temp/
+logs/
+configs/comfy_user/
+
+# Large binary extensions safeguard
+*.safetensors
+*.gguf
+*.pth
+*.onnx
+*.ckpt
+*.bin
+*.mp4
+*.mov
+*.wav
+*.flac
+*.mp3
+*.zip
+*.tar.gz
+
+# Secrets & Python artifacts
+.env
+.env*
+__pycache__/
+*.py[cod]
+.pytest_cache/

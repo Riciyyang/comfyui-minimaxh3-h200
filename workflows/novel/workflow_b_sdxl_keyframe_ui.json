@@ -1,0 +1,32 @@
+{
+  "last_node_id": 10,
+  "last_link_id": 11,
+  "nodes": [
+    {"id": 1, "type": "CheckpointLoaderSimple", "pos": [40, 60], "size": [320, 98], "outputs": [{"name": "MODEL", "type": "MODEL", "links": [1]}, {"name": "CLIP", "type": "CLIP", "links": [2]}, {"name": "VAE", "type": "VAE", "links": []}], "widgets_values": ["sd_xl_base_1.0.safetensors"]},
+    {"id": 2, "type": "VAELoader", "pos": [40, 210], "size": [320, 58], "outputs": [{"name": "VAE", "type": "VAE", "links": [10]}], "widgets_values": ["sdxl_vae_fp16_fix.safetensors"]},
+    {"id": 3, "type": "LoraLoader", "pos": [420, 60], "size": [340, 126], "inputs": [{"name": "model", "type": "MODEL", "link": 1}, {"name": "clip", "type": "CLIP", "link": 2}], "outputs": [{"name": "MODEL", "type": "MODEL", "links": [3]}, {"name": "CLIP", "type": "CLIP", "links": [4, 5]}], "widgets_values": ["characters/char_linlan_v1.safetensors", 0.75, 0.75]},
+    {"id": 4, "type": "CLIPTextEncode", "pos": [420, 230], "size": [360, 140], "inputs": [{"name": "clip", "type": "CLIP", "link": 4}], "outputs": [{"name": "CONDITIONING", "type": "CONDITIONING", "links": [6]}], "widgets_values": ["cinematic photorealistic film still, ntv_linlan, young Chinese woman in beige trench coat, dusk studio, blue ceramic cup on wooden desk, 50mm lens"]},
+    {"id": 5, "type": "CLIPTextEncode", "pos": [420, 410], "size": [360, 140], "inputs": [{"name": "clip", "type": "CLIP", "link": 5}], "outputs": [{"name": "CONDITIONING", "type": "CONDITIONING", "links": [7]}], "widgets_values": ["cartoon, anime, 3d render, deformed hands, extra fingers, blurry, watermark, text"]},
+    {"id": 6, "type": "EmptyLatentImage", "pos": [420, 590], "size": [320, 106], "outputs": [{"name": "LATENT", "type": "LATENT", "links": [8]}], "widgets_values": [1024, 576, 1]},
+    {"id": 7, "type": "KSampler", "pos": [840, 100], "size": [320, 262], "inputs": [{"name": "model", "type": "MODEL", "link": 3}, {"name": "positive", "type": "CONDITIONING", "link": 6}, {"name": "negative", "type": "CONDITIONING", "link": 7}, {"name": "latent_image", "type": "LATENT", "link": 8}], "outputs": [{"name": "LATENT", "type": "LATENT", "links": [9]}], "widgets_values": [100101, "fixed", 24, 6.5, "dpmpp_2m", "karras", 1.0]},
+    {"id": 8, "type": "VAEDecode", "pos": [1210, 100], "size": [210, 46], "inputs": [{"name": "samples", "type": "LATENT", "link": 9}, {"name": "vae", "type": "VAE", "link": 10}], "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": [11]}]},
+    {"id": 9, "type": "SaveImage", "pos": [1470, 100], "size": [320, 270], "inputs": [{"name": "images", "type": "IMAGE", "link": 11}], "widgets_values": ["workflow_b_keyframe"]}
+  ],
+  "links": [
+    [1, 1, 0, 3, 0, "MODEL"],
+    [2, 1, 1, 3, 1, "CLIP"],
+    [3, 3, 0, 7, 0, "MODEL"],
+    [4, 3, 1, 4, 0, "CLIP"],
+    [5, 3, 1, 5, 0, "CLIP"],
+    [6, 4, 0, 7, 1, "CONDITIONING"],
+    [7, 5, 0, 7, 2, "CONDITIONING"],
+    [8, 6, 0, 7, 3, "LATENT"],
+    [9, 7, 0, 8, 0, "LATENT"],
+    [10, 2, 0, 8, 1, "VAE"],
+    [11, 8, 0, 9, 0, "IMAGE"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {"note": "Workflow B Editable ComfyUI Graph - SDXL Keyframe with Published Character LoRA (Strictly SDXL-compatible; never load into Wan2.2)"},
+  "version": 0.4
+}

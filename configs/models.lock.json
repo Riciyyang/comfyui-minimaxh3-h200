@@ -1,0 +1,1061 @@
+{
+  "schema_version": "1.0.0",
+  "policy": {
+    "allowed_source": "modelscope",
+    "huggingface_forbidden": true,
+    "auto_fallback_forbidden": true
+  },
+  "models": [
+    {
+      "id": "sdxl_vae_fp16_fix",
+      "group": "g1_minimal",
+      "groups": [
+        "p0",
+        "g1_minimal",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "SDXL FP16-safe VAE avoiding NaN artifacts on RTX 4060 FP16 inference and training",
+      "source": "modelscope",
+      "repo_id": "AI-ModelScope/sdxl-vae-fp16-fix",
+      "modelscope_page": "https://www.modelscope.cn/models/AI-ModelScope/sdxl-vae-fp16-fix",
+      "revision": "a5aed7467e8232b8ae1c5223e66320da5e11f9a5",
+      "repo_path": "sdxl_vae.safetensors",
+      "target_relpath": "models/vae/sdxl_vae_fp16_fix.safetensors",
+      "size_bytes": 334641162,
+      "sha256_upstream": "235745af8d86bf4a4c1b5b4f529868b37019a10f7c0b2e79ad0abca3a22bc6e1",
+      "sha256_local_first": null,
+      "sha256_local_verified": "235745af8d86bf4a4c1b5b4f529868b37019a10f7c0b2e79ad0abca3a22bc6e1",
+      "license": "mit",
+      "compatible_components": [
+        "ComfyUI:VAELoader",
+        "sd-scripts:sdxl_train_network.py"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:40:11Z"
+    },
+    {
+      "id": "wan22_ti2v_5b_q5_k_m",
+      "group": "g1_minimal",
+      "groups": [
+        "p0",
+        "g1_minimal"
+      ],
+      "priority": "P0",
+      "purpose": "Wan2.2 TI2V 5B primary video diffusion model quantized to Q5_K_M GGUF for 8GB VRAM",
+      "source": "modelscope",
+      "repo_id": "QuantStack/Wan2.2-TI2V-5B-GGUF",
+      "modelscope_page": "https://www.modelscope.cn/models/QuantStack/Wan2.2-TI2V-5B-GGUF",
+      "revision": "ed02622b4ff8d4d81318e0558eb67bbecab15beb",
+      "repo_path": "Wan2.2-TI2V-5B-Q5_K_M.gguf",
+      "target_relpath": "models/unet/Wan2.2-TI2V-5B-Q5_K_M.gguf",
+      "size_bytes": 3810603360,
+      "sha256_upstream": "4424633a876511b9be58a41119f7c9d762ea92b3cb74649cdb43cac850e42dba",
+      "sha256_local_first": null,
+      "sha256_local_verified": "4424633a876511b9be58a41119f7c9d762ea92b3cb74649cdb43cac850e42dba",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "ComfyUI-GGUF:UnetLoaderGGUF"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:26:01Z"
+    },
+    {
+      "id": "wan22_umt5_xxl_fp8",
+      "group": "g1_minimal",
+      "groups": [
+        "p0",
+        "g1_minimal"
+      ],
+      "priority": "P0",
+      "purpose": "UMT5-XXL FP8 scaled text encoder for Wan2.2 TI2V 5B",
+      "source": "modelscope",
+      "repo_id": "Comfy-Org/Wan-2.2",
+      "modelscope_page": "https://www.modelscope.cn/models/Comfy-Org/Wan-2.2",
+      "revision": "2e33243b995e4d18bfdb59f5e110ccb947823327",
+      "repo_path": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "target_relpath": "models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "size_bytes": 6735906897,
+      "sha256_upstream": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+      "sha256_local_first": null,
+      "sha256_local_verified": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "ComfyUI:CLIPLoader(type=wan)"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:36:06Z"
+    },
+    {
+      "id": "wan22_5b_vae",
+      "group": "g1_minimal",
+      "groups": [
+        "p0",
+        "g1_minimal"
+      ],
+      "priority": "P0",
+      "purpose": "Wan2.2 5B dedicated VAE (must NOT be confused with 14B wan_2.1_vae)",
+      "source": "modelscope",
+      "repo_id": "Comfy-Org/Wan-2.2",
+      "modelscope_page": "https://www.modelscope.cn/models/Comfy-Org/Wan-2.2",
+      "revision": "bbdec5817397e105208f5a46af70bdd87bda859d",
+      "repo_path": "split_files/vae/wan2.2_vae.safetensors",
+      "target_relpath": "models/vae/wan2.2_vae.safetensors",
+      "size_bytes": 1409400960,
+      "sha256_upstream": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+      "sha256_local_first": null,
+      "sha256_local_verified": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "ComfyUI:VAELoader",
+        "ComfyUI:Wan22ImageToVideoLatent"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:38:08Z"
+    },
+    {
+      "id": "ipadapter_plus_sdxl_vith",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "IP-Adapter Plus SDXL ViT-H for clothing and overall character consistency",
+      "source": "modelscope",
+      "repo_id": "AI-ModelScope/IP-Adapter",
+      "modelscope_page": "https://www.modelscope.cn/models/AI-ModelScope/IP-Adapter",
+      "revision": "2da99b6c0071fd86484752b0784ef7f56ed194d2",
+      "repo_path": "sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors",
+      "target_relpath": "models/ipadapter/ip-adapter-plus_sdxl_vit-h.safetensors",
+      "size_bytes": 847517512,
+      "sha256_upstream": "3f5062b8400c94b7159665b21ba5c62acdcd7682262743d7f2aefedef00e6581",
+      "sha256_local_first": null,
+      "sha256_local_verified": "3f5062b8400c94b7159665b21ba5c62acdcd7682262743d7f2aefedef00e6581",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "ComfyUI_IPAdapter_plus:IPAdapterModelLoader"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:41:26Z"
+    },
+    {
+      "id": "ipadapter_plus_face_sdxl_vith",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "IP-Adapter Plus Face SDXL ViT-H for facial identity preservation",
+      "source": "modelscope",
+      "repo_id": "AI-ModelScope/IP-Adapter",
+      "modelscope_page": "https://www.modelscope.cn/models/AI-ModelScope/IP-Adapter",
+      "revision": "2da99b6c0071fd86484752b0784ef7f56ed194d2",
+      "repo_path": "sdxl_models/ip-adapter-plus-face_sdxl_vit-h.safetensors",
+      "target_relpath": "models/ipadapter/ip-adapter-plus-face_sdxl_vit-h.safetensors",
+      "size_bytes": 847517512,
+      "sha256_upstream": "677ad8860204f7d0bfba12d29e6c31ded9beefdf3e4bbd102518357d31a292c1",
+      "sha256_local_first": null,
+      "sha256_local_verified": "677ad8860204f7d0bfba12d29e6c31ded9beefdf3e4bbd102518357d31a292c1",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "ComfyUI_IPAdapter_plus:IPAdapterModelLoader"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:42:39Z"
+    },
+    {
+      "id": "openclip_vit_h_14_image_encoder",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "OpenCLIP ViT-H/14 image encoder paired with ip-adapter-plus*-sdxl_vit-h (NOT bigG)",
+      "source": "modelscope",
+      "repo_id": "AI-ModelScope/IP-Adapter",
+      "modelscope_page": "https://www.modelscope.cn/models/AI-ModelScope/IP-Adapter",
+      "revision": "2da99b6c0071fd86484752b0784ef7f56ed194d2",
+      "repo_path": "models/image_encoder/model.safetensors",
+      "target_relpath": "models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors",
+      "size_bytes": 2528373448,
+      "sha256_upstream": "6ca9667da1ca9e0b0f75e46bb030f7e011f44f86cbfb8d5a36590fcd7507b030",
+      "sha256_local_first": null,
+      "sha256_local_verified": "6ca9667da1ca9e0b0f75e46bb030f7e011f44f86cbfb8d5a36590fcd7507b030",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "ComfyUI:CLIPVisionLoader"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:46:21Z"
+    },
+    {
+      "id": "qwen25_vl_3b_q4_k_m",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "Qwen2.5-VL 3B Instruct Q4_K_M GGUF for character profiling, dataset captioning, and frame auditing",
+      "source": "modelscope",
+      "repo_id": "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF",
+      "modelscope_page": "https://www.modelscope.cn/models/ggml-org/Qwen2.5-VL-3B-Instruct-GGUF",
+      "revision": "2044860828518593f2035472469af4d265ec8246",
+      "repo_path": "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+      "target_relpath": "models/vlm/Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+      "size_bytes": 1929901056,
+      "sha256_upstream": "d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12",
+      "sha256_local_first": null,
+      "sha256_local_verified": "d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "llama.cpp:llama-server/llama-mtmd-cli"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:49:11Z"
+    },
+    {
+      "id": "qwen25_vl_3b_mmproj_q8_0",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "Qwen2.5-VL 3B multimodal vision projector Q8_0 GGUF",
+      "source": "modelscope",
+      "repo_id": "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF",
+      "modelscope_page": "https://www.modelscope.cn/models/ggml-org/Qwen2.5-VL-3B-Instruct-GGUF",
+      "revision": "2044860828518593f2035472469af4d265ec8246",
+      "repo_path": "mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf",
+      "target_relpath": "models/vlm/mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf",
+      "size_bytes": 844757728,
+      "sha256_upstream": "980c9b2f78c04e6cff93d277ada09e768394f112d75db3b4e9dea8a69f9fb904",
+      "sha256_local_first": null,
+      "sha256_local_verified": "980c9b2f78c04e6cff93d277ada09e768394f112d75db3b4e9dea8a69f9fb904",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "llama.cpp:llama-server/llama-mtmd-cli"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:50:25Z"
+    },
+    {
+      "id": "dwpose_yolox_l_onnx",
+      "group": "g2_pose",
+      "groups": [
+        "p1",
+        "g2_character",
+        "g2_pose"
+      ],
+      "priority": "P1",
+      "purpose": "YOLOX-L person detector ONNX for DWPose extraction",
+      "source": "modelscope",
+      "repo_id": "zhangjin/DWPose",
+      "modelscope_page": "https://www.modelscope.cn/models/zhangjin/DWPose",
+      "revision": "ffe11a18cd686438b818e5cda3e711b1b539c9b1",
+      "repo_path": "yolox_l.onnx",
+      "target_relpath": "models/dwpose/yolox_l.onnx",
+      "size_bytes": 216746733,
+      "sha256_upstream": "7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411",
+      "sha256_local_first": null,
+      "sha256_local_verified": "7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "onnxruntime:dwpose_extractor"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:50:45Z"
+    },
+    {
+      "id": "dwpose_ucoco_384_onnx",
+      "group": "g2_pose",
+      "groups": [
+        "p1",
+        "g2_character",
+        "g2_pose"
+      ],
+      "priority": "P1",
+      "purpose": "DWPose Wholebody 384 ONNX keypoint detector",
+      "source": "modelscope",
+      "repo_id": "zhangjin/DWPose",
+      "modelscope_page": "https://www.modelscope.cn/models/zhangjin/DWPose",
+      "revision": "ffe11a18cd686438b818e5cda3e711b1b539c9b1",
+      "repo_path": "dw-ll_ucoco_384.onnx",
+      "target_relpath": "models/dwpose/dw-ll_ucoco_384.onnx",
+      "size_bytes": 134399116,
+      "sha256_upstream": "724f4ff2439ed61afb86fb8a1951ec39c6220682803b4a8bd4f598cd913b1843",
+      "sha256_local_first": null,
+      "sha256_local_verified": "724f4ff2439ed61afb86fb8a1951ec39c6220682803b4a8bd4f598cd913b1843",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "onnxruntime:dwpose_extractor"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:50:57Z"
+    },
+    {
+      "id": "controlnet_openpose_sdxl",
+      "group": "g2_pose",
+      "groups": [
+        "p1",
+        "g2_character",
+        "g2_pose"
+      ],
+      "priority": "P1",
+      "purpose": "OpenPose SDXL ControlNet (Apache-2.0) for pose-guided character dataset expansion and keyframes",
+      "source": "modelscope",
+      "repo_id": "lzllover/controlnet-openpose-sdxl",
+      "modelscope_page": "https://www.modelscope.cn/models/lzllover/controlnet-openpose-sdxl",
+      "revision": "ad0906d3db9da8132fd200542914e3618408397f",
+      "repo_path": "controlnet-openpose-sdxl.safetensors",
+      "target_relpath": "models/controlnet/controlnet-openpose-sdxl.safetensors",
+      "size_bytes": 2502139104,
+      "sha256_upstream": "b8524e557a7df60d081f5d4a0eb109967d107df217943bf88c2d99b9ebcc06c5",
+      "sha256_local_first": null,
+      "sha256_local_verified": "b8524e557a7df60d081f5d4a0eb109967d107df217943bf88c2d99b9ebcc06c5",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "ComfyUI:ControlNetLoader"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:54:33Z"
+    },
+    {
+      "id": "realesrgan_x4plus",
+      "group": "g4_post",
+      "groups": [
+        "p1",
+        "g4_post"
+      ],
+      "priority": "P1",
+      "purpose": "RealESRGAN_x4plus upscaler for post-processing native Wan clips to 1080p delivery",
+      "source": "modelscope",
+      "repo_id": "Comfy-Org/Real-ESRGAN_repackaged",
+      "modelscope_page": "https://www.modelscope.cn/models/Comfy-Org/Real-ESRGAN_repackaged",
+      "revision": "0513a4e42e736562626cd34214b73e28ca94eb26",
+      "repo_path": "RealESRGAN_x4plus.safetensors",
+      "target_relpath": "models/upscale_models/RealESRGAN_x4plus.safetensors",
+      "size_bytes": 66857836,
+      "sha256_upstream": "37f9a931c215f040aa6d50f711f2cb115f713c46df1d0d6469a8bd7bfe9a60bb",
+      "sha256_local_first": null,
+      "sha256_local_verified": "37f9a931c215f040aa6d50f711f2cb115f713c46df1d0d6469a8bd7bfe9a60bb",
+      "license": "bsd-3-clause",
+      "compatible_components": [
+        "ComfyUI:UpscaleModelLoader",
+        "src/postprocess.py"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:58:28Z"
+    },
+    {
+      "id": "qwen3_tts_06b_model",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz-0.6B-CustomVoice main weights",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "model.safetensors",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/model.safetensors",
+      "size_bytes": 1811626576,
+      "sha256_upstream": "bc3c7e785eb961179c25450d1acff03f839e0002f2f3a5aeb67b5735c0fa2adb",
+      "sha256_local_first": null,
+      "sha256_local_verified": "bc3c7e785eb961179c25450d1acff03f839e0002f2f3a5aeb67b5735c0fa2adb",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:57:16Z"
+    },
+    {
+      "id": "qwen3_tts_06b_config",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz-0.6B-CustomVoice config.json",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "config.json",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/config.json",
+      "size_bytes": 4908,
+      "sha256_upstream": "81aca2b6fac304944d8acf345272d8a9a727d5fc2e2e66b222ab4729340c7455",
+      "sha256_local_first": null,
+      "sha256_local_verified": "81aca2b6fac304944d8acf345272d8a9a727d5fc2e2e66b222ab4729340c7455",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:57:16Z"
+    },
+    {
+      "id": "qwen3_tts_06b_gen_config",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz-0.6B-CustomVoice generation_config.json",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "generation_config.json",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/generation_config.json",
+      "size_bytes": 245,
+      "sha256_upstream": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa",
+      "sha256_local_first": null,
+      "sha256_local_verified": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:57:16Z"
+    },
+    {
+      "id": "qwen3_tts_06b_preprocessor_config",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz-0.6B-CustomVoice preprocessor_config.json",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "preprocessor_config.json",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/preprocessor_config.json",
+      "size_bytes": 127,
+      "sha256_upstream": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119",
+      "sha256_local_first": null,
+      "sha256_local_verified": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:57:17Z"
+    },
+    {
+      "id": "qwen3_tts_06b_tokenizer_config",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz-0.6B-CustomVoice tokenizer_config.json",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "tokenizer_config.json",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/tokenizer_config.json",
+      "size_bytes": 7344,
+      "sha256_upstream": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670",
+      "sha256_local_first": null,
+      "sha256_local_verified": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:57:17Z"
+    },
+    {
+      "id": "qwen3_tts_06b_vocab",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz-0.6B-CustomVoice vocab.json",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "vocab.json",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/vocab.json",
+      "size_bytes": 2776833,
+      "sha256_upstream": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "sha256_local_first": null,
+      "sha256_local_verified": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:57:17Z"
+    },
+    {
+      "id": "qwen3_tts_06b_merges",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz-0.6B-CustomVoice merges.txt",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "merges.txt",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/merges.txt",
+      "size_bytes": 1671839,
+      "sha256_upstream": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "sha256_local_first": null,
+      "sha256_local_verified": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:57:18Z"
+    },
+    {
+      "id": "qwen3_tts_06b_speech_tok_model",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz speech_tokenizer model.safetensors",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "speech_tokenizer/model.safetensors",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/speech_tokenizer/model.safetensors",
+      "size_bytes": 682293092,
+      "sha256_upstream": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+      "sha256_local_first": null,
+      "sha256_local_verified": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:58:17Z"
+    },
+    {
+      "id": "qwen3_tts_06b_speech_tok_config",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz speech_tokenizer config.json",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "speech_tokenizer/config.json",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/speech_tokenizer/config.json",
+      "size_bytes": 2336,
+      "sha256_upstream": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167",
+      "sha256_local_first": null,
+      "sha256_local_verified": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:58:18Z"
+    },
+    {
+      "id": "qwen3_tts_06b_speech_tok_preproc",
+      "group": "g4_audio",
+      "groups": [
+        "p1",
+        "g4_audio"
+      ],
+      "priority": "P1",
+      "purpose": "Qwen3-TTS-12Hz speech_tokenizer preprocessor_config.json",
+      "source": "modelscope",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "modelscope_page": "https://www.modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "3b07e1843e41f3863f213c84e7003ad836a059c6",
+      "repo_path": "speech_tokenizer/preprocessor_config.json",
+      "target_relpath": "models/tts/Qwen3-TTS-12Hz-0.6B-CustomVoice/speech_tokenizer/preprocessor_config.json",
+      "size_bytes": 234,
+      "sha256_upstream": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb",
+      "sha256_local_first": null,
+      "sha256_local_verified": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "qwen-tts:Qwen3TTSModel"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:58:18Z"
+    },
+    {
+      "id": "musetalk_v15_unet",
+      "group": "g4_lipsync",
+      "groups": [
+        "p1",
+        "g4_lipsync"
+      ],
+      "priority": "P1",
+      "purpose": "MuseTalk 1.5 UNet weights for visible speaker lip-sync",
+      "source": "modelscope",
+      "repo_id": "AI-ModelScope/MuseTalk",
+      "modelscope_page": "https://www.modelscope.cn/models/AI-ModelScope/MuseTalk",
+      "revision": "71da884400fed7b39a037d0a6f423170458fe782",
+      "repo_path": "musetalkV15/unet.pth",
+      "target_relpath": "models/musetalk/musetalkV15/unet.pth",
+      "size_bytes": 3400074924,
+      "sha256_upstream": "7ebf6c98c181e20838e4c0054e96e944ac60d5d692cc01db42839fe11b787007",
+      "sha256_local_first": null,
+      "sha256_local_verified": "7ebf6c98c181e20838e4c0054e96e944ac60d5d692cc01db42839fe11b787007",
+      "license": "mit",
+      "compatible_components": [
+        "MuseTalk 1.5"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T04:03:23Z"
+    },
+    {
+      "id": "musetalk_v15_config",
+      "group": "g4_lipsync",
+      "groups": [
+        "p1",
+        "g4_lipsync"
+      ],
+      "priority": "P1",
+      "purpose": "MuseTalk 1.5 musetalk.json config",
+      "source": "modelscope",
+      "repo_id": "AI-ModelScope/MuseTalk",
+      "modelscope_page": "https://www.modelscope.cn/models/AI-ModelScope/MuseTalk",
+      "revision": "ed4fa151669e5345d10c6d2b201a67e29e395c43",
+      "repo_path": "musetalkV15/musetalk.json",
+      "target_relpath": "models/musetalk/musetalkV15/musetalk.json",
+      "size_bytes": 748,
+      "sha256_upstream": "5b6923aee04d71692e0e9846c471e0a4ea07a4f686d39545e472bd4ba17e1b47",
+      "sha256_local_first": null,
+      "sha256_local_verified": "5b6923aee04d71692e0e9846c471e0a4ea07a4f686d39545e472bd4ba17e1b47",
+      "license": "mit",
+      "compatible_components": [
+        "MuseTalk 1.5"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T04:03:23Z"
+    },
+    {
+      "id": "sdxl_tokenizer1_vocab",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "SDXL CLIP-L tokenizer vocab.json",
+      "source": "modelscope",
+      "repo_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "430c0c115c292c1ff9d91bb78f9b66a91fc7f77a",
+      "repo_path": "tokenizer/vocab.json",
+      "target_relpath": "models/sdxl_tokenizers/openai_clip-vit-large-patch14/vocab.json",
+      "size_bytes": 1059962,
+      "sha256_upstream": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "sha256_local_first": null,
+      "sha256_local_verified": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "license": "openrail++",
+      "compatible_components": [
+        "sd-scripts"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:54:34Z"
+    },
+    {
+      "id": "sdxl_tokenizer1_merges",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "SDXL CLIP-L tokenizer merges.txt",
+      "source": "modelscope",
+      "repo_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "430c0c115c292c1ff9d91bb78f9b66a91fc7f77a",
+      "repo_path": "tokenizer/merges.txt",
+      "target_relpath": "models/sdxl_tokenizers/openai_clip-vit-large-patch14/merges.txt",
+      "size_bytes": 524619,
+      "sha256_upstream": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "sha256_local_first": null,
+      "sha256_local_verified": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "license": "openrail++",
+      "compatible_components": [
+        "sd-scripts"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:54:35Z"
+    },
+    {
+      "id": "sdxl_tokenizer1_config",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "SDXL CLIP-L tokenizer_config.json",
+      "source": "modelscope",
+      "repo_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "430c0c115c292c1ff9d91bb78f9b66a91fc7f77a",
+      "repo_path": "tokenizer/tokenizer_config.json",
+      "target_relpath": "models/sdxl_tokenizers/openai_clip-vit-large-patch14/tokenizer_config.json",
+      "size_bytes": 737,
+      "sha256_upstream": "19d7b034cb0cc3ce9766c2231373ab8aa8991fc72e2c8f76558bfaae3de0d563",
+      "sha256_local_first": null,
+      "sha256_local_verified": "19d7b034cb0cc3ce9766c2231373ab8aa8991fc72e2c8f76558bfaae3de0d563",
+      "license": "openrail++",
+      "compatible_components": [
+        "sd-scripts"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:54:35Z"
+    },
+    {
+      "id": "sdxl_tokenizer1_special",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "SDXL CLIP-L special_tokens_map.json",
+      "source": "modelscope",
+      "repo_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "430c0c115c292c1ff9d91bb78f9b66a91fc7f77a",
+      "repo_path": "tokenizer/special_tokens_map.json",
+      "target_relpath": "models/sdxl_tokenizers/openai_clip-vit-large-patch14/special_tokens_map.json",
+      "size_bytes": 472,
+      "sha256_upstream": "c4864a9376a8401918425bed71fc14fc0e81f9b59ec45c1cf96cccb2df508eac",
+      "sha256_local_first": null,
+      "sha256_local_verified": "c4864a9376a8401918425bed71fc14fc0e81f9b59ec45c1cf96cccb2df508eac",
+      "license": "openrail++",
+      "compatible_components": [
+        "sd-scripts"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:54:35Z"
+    },
+    {
+      "id": "sdxl_tokenizer2_vocab",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "SDXL OpenCLIP-G tokenizer_2 vocab.json",
+      "source": "modelscope",
+      "repo_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "430c0c115c292c1ff9d91bb78f9b66a91fc7f77a",
+      "repo_path": "tokenizer_2/vocab.json",
+      "target_relpath": "models/sdxl_tokenizers/laion_CLIP-ViT-bigG-14-laion2B-39B-b160k/vocab.json",
+      "size_bytes": 1059962,
+      "sha256_upstream": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "sha256_local_first": null,
+      "sha256_local_verified": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "license": "openrail++",
+      "compatible_components": [
+        "sd-scripts"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:54:36Z"
+    },
+    {
+      "id": "sdxl_tokenizer2_merges",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "SDXL OpenCLIP-G tokenizer_2 merges.txt",
+      "source": "modelscope",
+      "repo_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "430c0c115c292c1ff9d91bb78f9b66a91fc7f77a",
+      "repo_path": "tokenizer_2/merges.txt",
+      "target_relpath": "models/sdxl_tokenizers/laion_CLIP-ViT-bigG-14-laion2B-39B-b160k/merges.txt",
+      "size_bytes": 524619,
+      "sha256_upstream": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "sha256_local_first": null,
+      "sha256_local_verified": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "license": "openrail++",
+      "compatible_components": [
+        "sd-scripts"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:54:37Z"
+    },
+    {
+      "id": "sdxl_tokenizer2_config",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "SDXL OpenCLIP-G tokenizer_2 tokenizer_config.json",
+      "source": "modelscope",
+      "repo_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "430c0c115c292c1ff9d91bb78f9b66a91fc7f77a",
+      "repo_path": "tokenizer_2/tokenizer_config.json",
+      "target_relpath": "models/sdxl_tokenizers/laion_CLIP-ViT-bigG-14-laion2B-39B-b160k/tokenizer_config.json",
+      "size_bytes": 725,
+      "sha256_upstream": "c9d23941f76a41cbd50eda9290f57be7828f0a7a677939e9ef181f7e12bd1bdf",
+      "sha256_local_first": null,
+      "sha256_local_verified": "c9d23941f76a41cbd50eda9290f57be7828f0a7a677939e9ef181f7e12bd1bdf",
+      "license": "openrail++",
+      "compatible_components": [
+        "sd-scripts"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:54:37Z"
+    },
+    {
+      "id": "sdxl_tokenizer2_special",
+      "group": "g2_character",
+      "groups": [
+        "p0",
+        "g2_character"
+      ],
+      "priority": "P0",
+      "purpose": "SDXL OpenCLIP-G tokenizer_2 special_tokens_map.json",
+      "source": "modelscope",
+      "repo_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "430c0c115c292c1ff9d91bb78f9b66a91fc7f77a",
+      "repo_path": "tokenizer_2/special_tokens_map.json",
+      "target_relpath": "models/sdxl_tokenizers/laion_CLIP-ViT-bigG-14-laion2B-39B-b160k/special_tokens_map.json",
+      "size_bytes": 460,
+      "sha256_upstream": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6",
+      "sha256_local_first": null,
+      "sha256_local_verified": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6",
+      "license": "openrail++",
+      "compatible_components": [
+        "sd-scripts"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T03:54:37Z"
+    },
+    {
+      "id": "musetalk_vae_model",
+      "group": "g4_lipsync",
+      "groups": [
+        "p1",
+        "g4_lipsync"
+      ],
+      "priority": "P1",
+      "purpose": "sd-vae-ft-mse safetensors for MuseTalk 1.5",
+      "source": "modelscope",
+      "repo_id": "stabilityai/sd-vae-ft-mse",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/sd-vae-ft-mse",
+      "revision": "79efec79e87756556b473a8991162904c8633521",
+      "repo_path": "diffusion_pytorch_model.safetensors",
+      "target_relpath": "models/musetalk/sd-vae-ft-mse/diffusion_pytorch_model.safetensors",
+      "size_bytes": 334643276,
+      "sha256_upstream": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+      "sha256_local_first": null,
+      "sha256_local_verified": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+      "license": "mit",
+      "compatible_components": [
+        "MuseTalk 1.5"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T04:03:53Z"
+    },
+    {
+      "id": "musetalk_vae_config",
+      "group": "g4_lipsync",
+      "groups": [
+        "p1",
+        "g4_lipsync"
+      ],
+      "priority": "P1",
+      "purpose": "sd-vae-ft-mse config.json for MuseTalk 1.5",
+      "source": "modelscope",
+      "repo_id": "stabilityai/sd-vae-ft-mse",
+      "modelscope_page": "https://www.modelscope.cn/models/stabilityai/sd-vae-ft-mse",
+      "revision": "79efec79e87756556b473a8991162904c8633521",
+      "repo_path": "config.json",
+      "target_relpath": "models/musetalk/sd-vae-ft-mse/config.json",
+      "size_bytes": 547,
+      "sha256_upstream": "92d3dfb746fca211a2c9e019e285f8597412211728dce3c5bcf4eda0f2d62e7e",
+      "sha256_local_first": null,
+      "sha256_local_verified": "92d3dfb746fca211a2c9e019e285f8597412211728dce3c5bcf4eda0f2d62e7e",
+      "license": "mit",
+      "compatible_components": [
+        "MuseTalk 1.5"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T04:03:53Z"
+    },
+    {
+      "id": "musetalk_whisper_model",
+      "group": "g4_lipsync",
+      "groups": [
+        "p1",
+        "g4_lipsync"
+      ],
+      "priority": "P1",
+      "purpose": "whisper-tiny safetensors for MuseTalk 1.5 audio encoder",
+      "source": "modelscope",
+      "repo_id": "openai-mirror/whisper-tiny",
+      "modelscope_page": "https://www.modelscope.cn/models/openai-mirror/whisper-tiny",
+      "revision": "689008f4159ef574fdce4c0b245c5c008f33374e",
+      "repo_path": "model.safetensors",
+      "target_relpath": "models/musetalk/whisper-tiny/model.safetensors",
+      "size_bytes": 151061672,
+      "sha256_upstream": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395",
+      "sha256_local_first": null,
+      "sha256_local_verified": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "MuseTalk 1.5"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T04:04:07Z"
+    },
+    {
+      "id": "musetalk_whisper_config",
+      "group": "g4_lipsync",
+      "groups": [
+        "p1",
+        "g4_lipsync"
+      ],
+      "priority": "P1",
+      "purpose": "whisper-tiny config.json",
+      "source": "modelscope",
+      "repo_id": "openai-mirror/whisper-tiny",
+      "modelscope_page": "https://www.modelscope.cn/models/openai-mirror/whisper-tiny",
+      "revision": "689008f4159ef574fdce4c0b245c5c008f33374e",
+      "repo_path": "config.json",
+      "target_relpath": "models/musetalk/whisper-tiny/config.json",
+      "size_bytes": 1983,
+      "sha256_upstream": "ffdccec4f3211f4c63310f2b7098f309fe70f3952cedc5e4d11e43f5b2379b98",
+      "sha256_local_first": null,
+      "sha256_local_verified": "ffdccec4f3211f4c63310f2b7098f309fe70f3952cedc5e4d11e43f5b2379b98",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "MuseTalk 1.5"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T04:04:07Z"
+    },
+    {
+      "id": "musetalk_whisper_preproc",
+      "group": "g4_lipsync",
+      "groups": [
+        "p1",
+        "g4_lipsync"
+      ],
+      "priority": "P1",
+      "purpose": "whisper-tiny preprocessor_config.json",
+      "source": "modelscope",
+      "repo_id": "openai-mirror/whisper-tiny",
+      "modelscope_page": "https://www.modelscope.cn/models/openai-mirror/whisper-tiny",
+      "revision": "689008f4159ef574fdce4c0b245c5c008f33374e",
+      "repo_path": "preprocessor_config.json",
+      "target_relpath": "models/musetalk/whisper-tiny/preprocessor_config.json",
+      "size_bytes": 184990,
+      "sha256_upstream": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666",
+      "sha256_local_first": null,
+      "sha256_local_verified": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "MuseTalk 1.5"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T04:04:08Z"
+    },
+    {
+      "id": "realvisxl_v5_fp16",
+      "group": "g1_minimal",
+      "groups": [
+        "p0",
+        "g1_minimal",
+        "g2_character",
+        "p2_photoreal"
+      ],
+      "priority": "P0",
+      "purpose": "RealVisXL V5.0 fp16 photorealistic cinema SDXL checkpoint (non-Lightning for clean LoRA + IP-Adapter compatibility)",
+      "source": "modelscope",
+      "repo_id": "wushengwu/RealVisXL_V5.0_fp16.safetensors",
+      "modelscope_page": "https://www.modelscope.cn/models/wushengwu/RealVisXL_V5.0_fp16.safetensors",
+      "revision": "e80b51dbaedf2e5e0ddd4f488b988e1464a219d9",
+      "repo_path": "RealVisXL_V5.0_fp16.safetensors",
+      "target_relpath": "models/checkpoints/RealVisXL_V5.0_fp16.safetensors",
+      "size_bytes": 6938065488,
+      "sha256_upstream": "6a35a7855770ae9820a3c931d4964c3817b6d9e3c6f9c4dabb5b3a94e5643b80",
+      "sha256_local_first": null,
+      "sha256_local_verified": "6a35a7855770ae9820a3c931d4964c3817b6d9e3c6f9c4dabb5b3a94e5643b80",
+      "license": "apache-2.0",
+      "compatible_components": [
+        "ComfyUI:CheckpointLoaderSimple",
+        "sd-scripts:sdxl_train_network.py"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T08:22:35Z"
+    },
+    {
+      "id": "codeformer_v0_1_0",
+      "group": "g4_post",
+      "groups": [
+        "p1",
+        "g4_post"
+      ],
+      "priority": "P1",
+      "purpose": "CodeFormer v0.1.0 face restoration weights (PyTorch CUDA, controllable fidelity w) for fixing Wan2.2 480p face distortion during 1080p postprocess",
+      "source": "modelscope",
+      "repo_id": "soulteary/CodeFormer",
+      "modelscope_page": "https://www.modelscope.cn/models/soulteary/CodeFormer",
+      "revision": "b5405213cc58761914835dde21dd40a3f9235ef6",
+      "repo_path": "codeformer.pth",
+      "target_relpath": "models/facerestore_models/codeformer.pth",
+      "size_bytes": 376637898,
+      "sha256_upstream": "1009e537e0c2a07d4cabce6355f53cb66767cd4b4297ec7a4a64ca4b8a5684b7",
+      "sha256_local_first": null,
+      "sha256_local_verified": "1009e537e0c2a07d4cabce6355f53cb66767cd4b4297ec7a4a64ca4b8a5684b7",
+      "license": "ntu-s-lab-1.0",
+      "compatible_components": [
+        "src/face_restore.py",
+        "src/postprocess.py"
+      ],
+      "verification_status": "verified_upstream_sha256",
+      "verified_at": "2026-12-20T11:23:32Z"
+    }
+  ]
+}

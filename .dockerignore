@@ -1,0 +1,25 @@
+# Exclude heavy local Windows weights, venvs, caches, nested git repos, and demo renders from Docker build context
+models/
+envs/
+cache/
+ComfyUI/
+tools/
+assets/
+temp/
+logs/
+outputs/
+projects/
+training/
+datasets/
+runtime/
+tools/sd-scripts/.git/
+ComfyUI/.git/
+__pycache__/
+*.pyc
+*.mp4
+*.wav
+*.safetensors
+*.gguf
+*.pth
+*.onnx
+*.zip

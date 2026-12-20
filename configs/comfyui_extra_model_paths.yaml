@@ -1,0 +1,16 @@
+# Single-source-of-truth project-internal model mapping for ComfyUI.
+# All relative paths resolve under PROJECT_ROOT/models.
+novel_to_video:
+    base_path: ../models/
+    is_default: true
+    checkpoints: checkpoints/
+    vae: vae/
+    unet: unet/
+    diffusion_models: diffusion_models/
+    text_encoders: text_encoders/
+    clip: clip/
+    clip_vision: clip_vision/
+    ipadapter: ipadapter/
+    controlnet: controlnet/
+    loras: loras/
+    upscale_models: upscale_models/

@@ -1,0 +1,5 @@
+[core]
+    longpaths = true
+    autocrlf = false
+[safe]
+    directory = *

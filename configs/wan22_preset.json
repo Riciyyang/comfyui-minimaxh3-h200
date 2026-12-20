@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "selected_at": "2026-12-20T03:52:16Z",
+  "model_id": "wan22_ti2v_5b_q5_k_m",
+  "native_fps": 24.0,
+  "default_preset": {
+    "name": "p3_832x480_81f",
+    "width": 832,
+    "height": 480,
+    "length": 81,
+    "steps": 24
+  },
+  "fallback_preset": {
+    "name": "p1_512x288_33f",
+    "width": 512,
+    "height": 288,
+    "length": 33,
+    "steps": 20
+  },
+  "benchmark_metrics": {
+    "stage": "g1_wan_p3_832x480_81f",
+    "duration_sec": 299.36,
+    "peak_vram_used_mib": 6578.0,
+    "min_vram_free_mib": 1379.0,
+    "peak_ram_used_gib": 26.73,
+    "min_ram_avail_gib": 4.88,
+    "peak_gpu_temp_c": 88.0,
+    "peak_gpu_power_w": 85.0,
+    "samples": 504
+  }
+}

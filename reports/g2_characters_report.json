@@ -1,0 +1,46 @@
+{
+  "started_at": "2026-12-20T04:16:06Z",
+  "user_assets_provided": false,
+  "source_note": "本地未发现用户提供的真实角色三视图，按规范第 8 节使用本地 SDXL + IP-Adapter 生成两位原创成年测试角色三视图作为真实推理训练输入；用户实际角色素材尚未验证。",
+  "characters": {
+    "char_linlan": {
+      "version": "v1",
+      "trigger_word": "ntv_linlan",
+      "lora_relpath": "assets/characters/char_linlan/v1/lora/char_linlan_v1.safetensors",
+      "lora_sha256": "0180a9b21dd8ba01b790d907f640b26b89484077812a1c4eeed51ed6e41bf619",
+      "recommended_lora_strength": 0.65,
+      "experimental": false,
+      "exported_bundle_zip": "F:\\Agent项目\\ComfyUI\\outputs\\exports\\char_linlan_v1_bundle.zip",
+      "duration_sec": 143.6
+    },
+    "char_zhouyuan": {
+      "version": "v1",
+      "trigger_word": "ntv_zhouyuan",
+      "lora_relpath": "assets/characters/char_zhouyuan/v1/lora/char_zhouyuan_v1.safetensors",
+      "lora_sha256": "8dac351b3a2cc703912a121624dc7e024502f1a16c7ecab66e1fc4720d2e46d1",
+      "recommended_lora_strength": 0.65,
+      "experimental": false,
+      "exported_bundle_zip": "F:\\Agent项目\\ComfyUI\\outputs\\exports\\char_zhouyuan_v1_bundle.zip",
+      "duration_sec": 1151.94
+    }
+  },
+  "fresh_reload_tests": {
+    "char_linlan": {
+      "ok": true,
+      "character_id": "char_linlan",
+      "version": "v1",
+      "trigger_word": "ntv_linlan",
+      "lora_sha256": "0180a9b21dd8ba01b790d907f640b26b89484077812a1c4eeed51ed6e41bf619",
+      "generated_image": "F:\\Agent项目\\ComfyUI\\outputs\\g2_reload_verify\\char_linlan\\reload_verify_char_linlan_00001_.png"
+    },
+    "char_zhouyuan": {
+      "ok": true,
+      "character_id": "char_zhouyuan",
+      "version": "v1",
+      "trigger_word": "ntv_zhouyuan",
+      "lora_sha256": "8dac351b3a2cc703912a121624dc7e024502f1a16c7ecab66e1fc4720d2e46d1",
+      "generated_image": "F:\\Agent项目\\ComfyUI\\outputs\\g2_reload_verify\\char_zhouyuan\\reload_verify_char_zhouyuan_00001_.png"
+    }
+  },
+  "total_duration_sec": 1420.77
+}
