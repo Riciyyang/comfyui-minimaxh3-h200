@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import os
 import subprocess
 import threading
 import time
@@ -26,17 +27,40 @@ class _MEMORYSTATUSEX(ctypes.Structure):
 
 
 def query_system_ram_gib() -> dict[str, float]:
-    stat = _MEMORYSTATUSEX()
-    stat.dwLength = ctypes.sizeof(_MEMORYSTATUSEX)
-    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
-    total = stat.ullTotalPhys / (1024 ** 3)
-    avail = stat.ullAvailPhys / (1024 ** 3)
-    used = total - avail
-    return {
-        "ram_total_gib": round(total, 2),
-        "ram_used_gib": round(used, 2),
-        "ram_avail_gib": round(avail, 2),
-    }
+    if os.name == "nt" and hasattr(ctypes, "windll"):
+        stat = _MEMORYSTATUSEX()
+        stat.dwLength = ctypes.sizeof(_MEMORYSTATUSEX)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
+        total = stat.ullTotalPhys / (1024 ** 3)
+        avail = stat.ullAvailPhys / (1024 ** 3)
+        used = total - avail
+        return {
+            "ram_total_gib": round(total, 2),
+            "ram_used_gib": round(used, 2),
+            "ram_avail_gib": round(avail, 2),
+        }
+    # Linux / POSIX (/proc/meminfo)
+    try:
+        meminfo: dict[str, int] = {}
+        with open("/proc/meminfo", "r", encoding="utf-8") as f:
+            for line in f:
+                parts = line.split(":")
+                if len(parts) == 2:
+                    val = parts[1].strip().split()[0]
+                    if val.isdigit():
+                        meminfo[parts[0].strip()] = int(val)  # KiB
+        total_kib = meminfo.get("MemTotal", 0)
+        avail_kib = meminfo.get("MemAvailable", meminfo.get("MemFree", 0))
+        total = total_kib / (1024 ** 2)
+        avail = avail_kib / (1024 ** 2)
+        used = max(0.0, total - avail)
+        return {
+            "ram_total_gib": round(total, 2),
+            "ram_used_gib": round(used, 2),
+            "ram_avail_gib": round(avail, 2),
+        }
+    except Exception:
+        return {"ram_total_gib": -1.0, "ram_used_gib": -1.0, "ram_avail_gib": -1.0}
 
 
 def query_gpu_stats() -> dict[str, float]:

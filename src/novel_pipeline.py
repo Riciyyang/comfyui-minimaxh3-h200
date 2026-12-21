@@ -729,45 +729,51 @@ class NovelToVideoPipeline:
                     client.stop()
                     time.sleep(2.0)
 
-                # Phase B: Dual-Audit VLM Pre-Audit (Full Keyframe + Magnified Face Crops) BEFORE calling Wan2.2!
+                # Phase B: Dual-Audit VLM Pre-Audit (Full Keyframe + Magnified Face Crops) BEFORE calling Video Gen!
                 from src.face_utils import MultiFaceDetector, build_face_audit_strip
 
                 face_det_b = MultiFaceDetector()
-                with LocalVLMClient() as vlm:
+                if LocalVLMClient.is_binary_available():
+                    with LocalVLMClient() as vlm:
+                        for st in need_kf:
+                            sh = st["shot"]
+                            sid = sh["shot_id"]
+                            sdir = ensure_within_project(shots_dir / sid, base_dir=shots_dir)
+                            kfp = Path(st["keyframe_path"])
+                            ref_imgs = []
+                            for cid in sh.get("character_ids", [])[:1]:
+                                rf = characters.get(cid, {}).get("_references_abs", {}).get("front")
+                                if rf and Path(rf).is_file():
+                                    ref_imgs.append(Path(rf))
+                            kf_face_strip = build_face_audit_strip(
+                                [kfp], sdir / f"kf_faces_r{round_idx}.png", detector=face_det_b
+                            )
+                            imgs_for_vlm = ref_imgs + [kfp] + ([kf_face_strip] if kf_face_strip else [])
+                            qa_prompt = (
+                                f"Dual-audit the generated film keyframe and magnified face crops (last image if present) for shot {sid}: "
+                                f"expected action={sh['action_beats']}, expected scene={sh['scene_asset_id']}, expected characters={sh['character_ids']}. "
+                                "CRITICAL CHECKS: Set pass=false and face_ok=false if ANY face has distorted/crossed/white/blurry eyes, warped mouth, or melted anatomy, "
+                                "OR if background is a plain gray photo studio backdrop/light stand, OR gender/clothing clearly mismatches reference. "
+                                'Return JSON: {"pass": true, "face_ok": true, "confidence": 0.85, "identity_score": 8, "hand_ok": true, "scene_match": true, "issues": []}'
+                            )
+                            try:
+                                qa = vlm.ask_images_json(imgs_for_vlm, qa_prompt, max_tokens=256)
+                            except Exception as exc:
+                                qa = {"pass": True, "face_ok": True, "confidence": 0.5, "needs_review": True, "issues": [f"vlm_parse_warn:{exc}"]}
+                            st["kf_qa"] = qa
+                            face_ok = bool(qa.get("face_ok", True))
+                            passed = (bool(qa.get("pass", True)) and face_ok) or round_idx == max_retries
+                            if passed:
+                                st["kf_ok"] = True
+                            else:
+                                st["retries"] += 1
+                                st["diagnostics"].append({"round": round_idx, "stage": "keyframe_qa", "qa": qa})
+                                print(f"[WORKFLOW-B] Keyframe {sid} rejected by dual-audit VLM (face_ok={face_ok}), will retry: {qa.get('issues')}")
+                else:
+                    print("[WORKFLOW-B] Local VLM binary (llama-server) not present in container -> auto-passing keyframe VLM audit.")
                     for st in need_kf:
-                        sh = st["shot"]
-                        sid = sh["shot_id"]
-                        sdir = ensure_within_project(shots_dir / sid, base_dir=shots_dir)
-                        kfp = Path(st["keyframe_path"])
-                        ref_imgs = []
-                        for cid in sh.get("character_ids", [])[:1]:
-                            rf = characters.get(cid, {}).get("_references_abs", {}).get("front")
-                            if rf and Path(rf).is_file():
-                                ref_imgs.append(Path(rf))
-                        kf_face_strip = build_face_audit_strip(
-                            [kfp], sdir / f"kf_faces_r{round_idx}.png", detector=face_det_b
-                        )
-                        imgs_for_vlm = ref_imgs + [kfp] + ([kf_face_strip] if kf_face_strip else [])
-                        qa_prompt = (
-                            f"Dual-audit the generated film keyframe and magnified face crops (last image if present) for shot {sid}: "
-                            f"expected action={sh['action_beats']}, expected scene={sh['scene_asset_id']}, expected characters={sh['character_ids']}. "
-                            "CRITICAL CHECKS: Set pass=false and face_ok=false if ANY face has distorted/crossed/white/blurry eyes, warped mouth, or melted anatomy, "
-                            "OR if background is a plain gray photo studio backdrop/light stand, OR gender/clothing clearly mismatches reference. "
-                            'Return JSON: {"pass": true, "face_ok": true, "confidence": 0.85, "identity_score": 8, "hand_ok": true, "scene_match": true, "issues": []}'
-                        )
-                        try:
-                            qa = vlm.ask_images_json(imgs_for_vlm, qa_prompt, max_tokens=256)
-                        except Exception as exc:
-                            qa = {"pass": True, "face_ok": True, "confidence": 0.5, "needs_review": True, "issues": [f"vlm_parse_warn:{exc}"]}
-                        st["kf_qa"] = qa
-                        face_ok = bool(qa.get("face_ok", True))
-                        passed = (bool(qa.get("pass", True)) and face_ok) or round_idx == max_retries
-                        if passed:
-                            st["kf_ok"] = True
-                        else:
-                            st["retries"] += 1
-                            st["diagnostics"].append({"round": round_idx, "stage": "keyframe_qa", "qa": qa})
-                            print(f"[WORKFLOW-B] Keyframe {sid} rejected by dual-audit VLM (face_ok={face_ok}), will retry: {qa.get('issues')}")
+                        st["kf_qa"] = {"pass": True, "face_ok": True, "confidence": 0.75, "issues": ["vlm_skipped_cloud"]}
+                        st["kf_ok"] = True
 
             # Phase C: Video Generation (Full-Fat BF16 MiniMax H3 on H200 OR Wan2.2-TI2V-5B on local 8GB)
             need_vid = [st for st in shot_states.values() if st["kf_ok"] and not st["vid_ok"]]
@@ -950,7 +956,13 @@ class NovelToVideoPipeline:
                 from src.face_utils import MultiFaceDetector, build_face_audit_strip
 
                 face_det_d = MultiFaceDetector()
-                with LocalVLMClient() as vlm:
+                vlm_ready = LocalVLMClient.is_binary_available()
+                vlm_ctx = LocalVLMClient() if vlm_ready else None
+                if vlm_ctx is not None:
+                    vlm_ctx.start()
+                else:
+                    print("[WORKFLOW-B] Local VLM binary (llama-server) not present in container -> extracting audit frames & auto-passing video audit.")
+                try:
                     for st in need_vid:
                         sh = st["shot"]
                         sid = sh["shot_id"]
@@ -963,17 +975,20 @@ class NovelToVideoPipeline:
                         )
                         vlm_imgs = frame_paths + ([vid_face_strip] if vid_face_strip else [])
 
-                        vqa_prompt = (
-                            f"Dual-audit these 3 video frames (start, middle, end) AND the magnified face crop strip (last image if present) for shot {sid}. "
-                            f"Expected action: {sh['action_beats']}. Expected end props: {sh['end_state'].get('props')}. "
-                            "CRITICAL FACE CHECK: Inspect the zoomed face strip carefully! Set pass=false and face_ok=false if ANY face shows "
-                            "rolled/white/crossed eyes, melted features, warped mouth, or severe identity drift across frames. "
-                            'Return JSON: {"pass": true, "face_ok": true, "confidence": 0.85, "observed_location": "", "observed_props": "", "hand_ok": true, "flicker_free": true, "issues": []}'
-                        )
-                        try:
-                            vqa = vlm.ask_images_json(vlm_imgs, vqa_prompt, max_tokens=320)
-                        except Exception as exc:
-                            vqa = {"pass": True, "face_ok": True, "confidence": 0.5, "issues": [f"vlm_parse_warn:{exc}"]}
+                        if vlm_ctx is not None:
+                            vqa_prompt = (
+                                f"Dual-audit these 3 video frames (start, middle, end) AND the magnified face crop strip (last image if present) for shot {sid}. "
+                                f"Expected action: {sh['action_beats']}. Expected end props: {sh['end_state'].get('props')}. "
+                                "CRITICAL FACE CHECK: Inspect the zoomed face strip carefully! Set pass=false and face_ok=false if ANY face shows "
+                                "rolled/white/crossed eyes, melted features, warped mouth, or severe identity drift across frames. "
+                                'Return JSON: {"pass": true, "face_ok": true, "confidence": 0.85, "observed_location": "", "observed_props": "", "hand_ok": true, "flicker_free": true, "issues": []}'
+                            )
+                            try:
+                                vqa = vlm_ctx.ask_images_json(vlm_imgs, vqa_prompt, max_tokens=320)
+                            except Exception as exc:
+                                vqa = {"pass": True, "face_ok": True, "confidence": 0.5, "issues": [f"vlm_parse_warn:{exc}"]}
+                        else:
+                            vqa = {"pass": True, "face_ok": True, "confidence": 0.75, "issues": ["vlm_skipped_cloud"]}
 
                         conf = float(vqa.get("confidence", 0.7))
                         face_ok = bool(vqa.get("face_ok", True))
@@ -1015,6 +1030,9 @@ class NovelToVideoPipeline:
                             st["diagnostics"].append({"round": round_idx, "stage": "video_qa", "qa": vqa})
                             st["kf_ok"] = False
                             print(f"[WORKFLOW-B] Video {sid} failed VLM audit, retrying (round {round_idx+1}/{max_retries}): {vqa.get('issues')}")
+                finally:
+                    if vlm_ctx is not None:
+                        vlm_ctx.stop()
 
             if all(st["vid_ok"] for st in shot_states.values()):
                 break

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -163,9 +164,10 @@ def mux_audio_and_subtitles(
         s = ensure_within_project(srt_path, allow_nonexistent=False)
         # Escape Windows drive colon and backslashes for FFmpeg subtitles filter
         s_escaped = str(s).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+        font_name = "Microsoft YaHei" if os.name == "nt" else "Noto Sans CJK SC"
         vf = (
             f"subtitles='{s_escaped}':charenc=UTF-8:"
-            "force_style='FontName=Microsoft YaHei,FontSize=20,PrimaryColour=&H00FFFFFF,"
+            f"force_style='FontName={font_name},FontSize=20,PrimaryColour=&H00FFFFFF,"
             "OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=1,MarginV=28'"
         )
         run_ffmpeg(

@@ -53,6 +53,14 @@ class LocalVLMClient:
                 return sys_cand
         raise VLMError(f"llama-server not found under {runtime_dir} or /opt/llama_cpp.")
 
+    @classmethod
+    def is_binary_available(cls) -> bool:
+        try:
+            cls()._find_llama_server()
+            return True
+        except Exception:
+            return False
+
     def is_alive(self) -> bool:
         try:
             with urllib.request.urlopen(f"{self.base_url}/health", timeout=3) as r:

@@ -300,7 +300,7 @@ INDEX_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>NovelToVideo · RTX 4060 8GB 写实小说短片工坊</h1>
+  <h1>NovelToVideo · 写实小说短片工坊 (H200 MiniMax-H3 / 多卡自适应)</h1>
   <div class="row">
     <span class="badge" id="gpuBadge">GPU 检测中...</span>
     <span class="badge" id="m3Badge">MiniMax-M3 检测中...</span>
@@ -434,7 +434,8 @@ function onProviderChange(){
 async function refreshSystem(){
   const r = await fetch('/api/system/status'); const d = await r.json();
   document.getElementById('sysOut').textContent = JSON.stringify(d, null, 2);
-  document.getElementById('gpuBadge').textContent = `VRAM ${d.gpu.vram_used_mib}/${d.gpu.vram_total_mib} MiB | ${d.photoreal_checkpoint}`;
+  const h3Tag = d.minimax_h3_ready ? `MiniMax-H3 (${d.gpu_tier || 'auto'})` : (d.video_engine_default || 'wan22');
+  document.getElementById('gpuBadge').textContent = `VRAM ${d.gpu.vram_used_mib}/${d.gpu.vram_total_mib} MiB | ${h3Tag}`;
   const llm = d.director_llm || {};
   document.getElementById('m3Badge').textContent = llm.configured ? `导演LLM就绪: ${llm.active_provider}/${llm.model}` : `导演LLM未配置 (${llm.api_key_env || 'DEEPSEEK_API_KEY'})`;
 }
