@@ -69,14 +69,19 @@ def resolve_auto_groups() -> set[str]:
     return {"support", "wan22"}
 
 
-def download_with_aria2(url: str, dst: Path) -> None:
+def download_with_aria2(url: str, dst: Path, connections: int = 16) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
+    if connections <= 1:
+        # Pure sequential single-stream resume (optimal when writing directly to Global Volume FUSE)
+        cmd = ["curl", "-L", "-C", "-", "--retry", "8", "--retry-delay", "3", "-o", str(dst), url]
+        subprocess.run(cmd, check=True)
+        return
     aria2 = shutil.which("aria2c")
     if aria2:
         cmd = [
             aria2,
-            "-x", "16",
-            "-s", "16",
+            "-x", str(connections),
+            "-s", str(connections),
             "-k", "8M",
             "-c",
             "--file-allocation=none",
@@ -166,7 +171,13 @@ def main() -> int:
     parser.add_argument(
         "--stage-dir",
         default="",
-        help="Fast local container disk staging dir (e.g. /tmp/ntv_dl_stage) to avoid FUSE 16-thread write throttling on Global Volume",
+        help="Fast local container disk staging dir (e.g. /root/dl_stage) to avoid FUSE 16-thread write throttling on Global Volume",
+    )
+    parser.add_argument(
+        "--connections",
+        type=int,
+        default=16,
+        help="Parallel connections per file (set 1 for pure sequential curl -C - stream directly into Global Volume on 20GB CPU Pods)",
     )
     args = parser.parse_args()
 
@@ -209,7 +220,7 @@ def main() -> int:
                     dst.unlink()
             staged = stage_dir / f"{m['id']}__{dst.name}"
             print(f"[{idx}/{len(entries)}] Downloading {m['id']} ({expected_sz / (1024**3):.2f} GB) -> {staged}", flush=True)
-            download_with_aria2(url, staged)
+            download_with_aria2(url, staged, connections=args.connections)
             if expected_sha and not args.skip_sha256:
                 got = sha256_file(staged)
                 if got != expected_sha:
@@ -223,7 +234,7 @@ def main() -> int:
                 staged_aria2.unlink()
         else:
             print(f"[{idx}/{len(entries)}] Downloading {m['id']} ({expected_sz / (1024**3):.2f} GB) -> {dst}", flush=True)
-            download_with_aria2(url, dst)
+            download_with_aria2(url, dst, connections=args.connections)
             if expected_sha and not args.skip_sha256:
                 got = sha256_file(dst)
                 if got != expected_sha:
