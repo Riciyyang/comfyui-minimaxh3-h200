@@ -41,6 +41,15 @@ echo "[NTV-CLOUD] Storage mode : ${STORAGE_MODE}"
 echo "[NTV-CLOUD] PROJECT_ROOT : ${PROJECT_ROOT}"
 echo "[NTV-CLOUD] MODELS_DIR   : ${NTV_MODELS_DIR:-${PROJECT_ROOT}/models}"
 
+# Persist runtime env vars so interactive Web Terminal / SSH shells inherit NTV_MODELS_DIR automatically
+cat > /etc/profile.d/ntv_env.sh <<EOF
+export PROJECT_ROOT="${PROJECT_ROOT}"
+export NTV_MODELS_DIR="${NTV_MODELS_DIR}"
+export NTV_GLOBAL_ASSETS="${NTV_GLOBAL_ASSETS}"
+export NTV_GLOBAL_BACKUP="${NTV_GLOBAL_BACKUP}"
+EOF
+grep -q "/etc/profile.d/ntv_env.sh" /root/.bashrc 2>/dev/null || echo 'source /etc/profile.d/ntv_env.sh' >> /root/.bashrc
+
 # ------------------------------------------------------------------
 # 2. Auto-detect GPU VRAM and pick optimal MiniMax-H3 / VRAM tier
 #    (User can override any tier explicitly via RunPod Template env vars)
