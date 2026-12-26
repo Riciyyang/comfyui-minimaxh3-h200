@@ -118,7 +118,7 @@ rsync -a --delete /opt/ntv_app/tests/ "${PROJECT_ROOT}/tests/"
 rsync -a --delete /opt/ntv_app/deploy/ "${PROJECT_ROOT}/deploy/"
 rsync -a /opt/ntv_app/configs/ "${PROJECT_ROOT}/configs/"
 if [ ! -f "${PROJECT_ROOT}/ComfyUI/main.py" ] || [ "${FORCE_SYNC_COMFYUI:-0}" = "1" ]; then
-    rsync -a --exclude 'output/' --exclude 'input/' --exclude 'temp/' --exclude 'user/' \
+    rsync -a --exclude '/output/' --exclude '/input/' --exclude '/temp/' --exclude '/user/' \
         /opt/ntv_app/ComfyUI/ "${PROJECT_ROOT}/ComfyUI/"
 fi
 

@@ -11,14 +11,19 @@ if [ ! -d "${GLOBAL_ROOT}" ]; then
     exit 1
 fi
 
-mkdir -p "${GLOBAL_ROOT}/assets/characters" "${GLOBAL_ROOT}/backup/deliverables" "${GLOBAL_ROOT}/models/loras/characters"
+mkdir -p "${GLOBAL_ROOT}/assets/characters" "${GLOBAL_ROOT}/backup/deliverables" "${GLOBAL_ROOT}/backup/direct_h3" "${GLOBAL_ROOT}/models/loras/characters"
 
 echo "[SYNC] Backing up character assets & trained LoRAs -> ${GLOBAL_ROOT}..."
-rsync -av "${PROJECT_ROOT}/assets/characters/" "${GLOBAL_ROOT}/assets/characters/"
-rsync -av "${PROJECT_ROOT}/models/loras/characters/" "${GLOBAL_ROOT}/models/loras/characters/"
+rsync -rlv "${PROJECT_ROOT}/assets/characters/" "${GLOBAL_ROOT}/assets/characters/"
+rsync -rlv "${PROJECT_ROOT}/models/loras/characters/" "${GLOBAL_ROOT}/models/loras/characters/"
+
+if [ -d "${PROJECT_ROOT}/outputs/direct_h3" ]; then
+    echo "[SYNC] Backing up direct MiniMax-H3 clips -> ${GLOBAL_ROOT}/backup/direct_h3/..."
+    rsync -rlv "${PROJECT_ROOT}/outputs/direct_h3/" "${GLOBAL_ROOT}/backup/direct_h3/"
+fi
 
 echo "[SYNC] Backing up project deliverables & storyboards (excluding heavy temp frames) -> ${GLOBAL_ROOT}/backup/projects/..."
-rsync -av \
+rsync -rlv \
     --include='*/' \
     --include='deliverables/**' \
     --include='storyboard/**' \

@@ -338,8 +338,8 @@ def align_minimax_h3_frames(length: int) -> int:
 
 def build_minimax_h3_fl2va_workflow(
     *,
-    first_frame_name: str,
     positive_prompt: str,
+    first_frame_name: Optional[str] = None,
     last_frame_name: Optional[str] = None,
     width: int = 1344,
     height: int = 768,
@@ -411,7 +411,6 @@ def build_minimax_h3_fl2va_workflow(
     v_vae_id = _add("VAELoader", {"vae_name": video_vae_name}, "Load MiniMax H3 Video VAE")
     a_vae_id = _add("VAELoader", {"vae_name": audio_vae_name}, "Load MiniMax H3 Audio VAE")
 
-    first_id = _add("LoadImage", {"image": first_frame_name}, "Load First Keyframe")
     h3_inputs: dict[str, Any] = {
         "clip": [clip_id, 0],
         "vae": [v_vae_id, 0],
@@ -419,13 +418,15 @@ def build_minimax_h3_fl2va_workflow(
         "width": w_aligned,
         "height": h_aligned,
         "length": f_aligned,
-        "first_frame": [first_id, 0],
     }
+    if first_frame_name:
+        first_id = _add("LoadImage", {"image": first_frame_name}, "Load First Keyframe")
+        h3_inputs["first_frame"] = [first_id, 0]
     if last_frame_name:
         last_id = _add("LoadImage", {"image": last_frame_name}, "Load Last Keyframe Anchor")
         h3_inputs["last_frame"] = [last_id, 0]
 
-    cond_id = _add("MiniMaxH3ImageToVideo", h3_inputs, "MiniMax H3 ImageToVideo Conditioning + AV Latent")
+    cond_id = _add("MiniMaxH3ImageToVideo", h3_inputs, "MiniMax H3 T2VA/FL2VA Conditioning + AV Latent")
 
     noise_id = _add("RandomNoise", {"noise_seed": int(seed)}, "Random Noise")
     guider_id = _add(

@@ -21,13 +21,16 @@ import uvicorn
 
 from src.character_registry import export_character_bundle, list_character_assets, load_character_asset
 from src.character_workflow import run_workflow_a
+from src.comfy_workflows import align_minimax_h3_frames, build_minimax_h3_fl2va_workflow
+from src.comfyui_client import ComfyUIClient
 from src.env_isolation import configure_project_env, verify_isolation
+from src.ffmpeg_utils import images_to_mp4, mux_audio_and_subtitles, probe_media
 from src.gpu_monitor import query_gpu_stats, query_system_ram_gib
 from src.llm_client import DirectorLLMClient, get_providers_status
 from src.model_downloader import load_lockfile
 from src.network_guard import read_audit_events
-from src.novel_pipeline import NovelToVideoPipeline
-from src.paths import ensure_within_project, get_project_root
+from src.novel_pipeline import NovelToVideoPipeline, _resolve_minimax_h3_weights
+from src.paths import atomic_write_json, ensure_within_project, get_project_root
 
 configure_project_env(policy="runtime")
 
@@ -271,6 +274,157 @@ def api_serve_file(relpath: str):
     return FileResponse(str(target))
 
 
+@app.get("/api/direct_h3/list")
+def api_list_direct_h3() -> dict[str, Any]:
+    out_dir = ensure_within_project(get_project_root() / "outputs" / "direct_h3")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    clips: list[dict[str, Any]] = []
+    for mp4 in sorted(out_dir.glob("*.mp4"), key=lambda p: p.stat().st_mtime, reverse=True):
+        meta_p = mp4.with_suffix(".json")
+        meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.is_file() else {}
+        rel = f"outputs/direct_h3/{mp4.name}"
+        clips.append(
+            {
+                "clip_id": mp4.stem,
+                "video_relpath": rel,
+                "video_url": f"/api/files?relpath={rel}",
+                "size_mb": round(mp4.stat().st_size / (1024 * 1024), 2),
+                "created_at": meta.get("created_at"),
+                "prompt": meta.get("prompt", ""),
+                "mode": meta.get("mode", "t2va"),
+                "resolution": meta.get("resolution", ""),
+                "duration_sec": meta.get("duration_sec"),
+                "seed": meta.get("seed"),
+            }
+        )
+    return {"clips": clips}
+
+
+@app.post("/api/direct_h3/run")
+async def api_run_direct_h3(
+    prompt: str = Form(...),
+    resolution: str = Form("1344x768"),
+    length: int = Form(124),
+    steps: int = Form(20),
+    seed: int = Form(-1),
+    use_turbo: bool = Form(False),
+    first_frame: Optional[UploadFile] = File(None),
+    last_frame: Optional[UploadFile] = File(None),
+) -> dict[str, Any]:
+    clean_prompt = prompt.strip()
+    if not clean_prompt:
+        raise HTTPException(status_code=400, detail="请输入视频提示词（支持中英文画面、运镜、对白与音效描述）。")
+
+    try:
+        w_str, h_str = resolution.lower().split("x", 1)
+        width, height = int(w_str), int(h_str)
+    except Exception:
+        width, height = 1344, 768
+
+    clip_id = f"h3_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:4]}"
+    root = get_project_root()
+    out_dir = ensure_within_project(root / "outputs" / "direct_h3")
+    work_dir = ensure_within_project(root / "temp" / f"direct_{clip_id}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    work_dir.mkdir(parents=True, exist_ok=True)
+
+    async def _save_opt(f: Optional[UploadFile], name: str) -> Optional[Path]:
+        if f is None or not f.filename:
+            return None
+        ext = Path(f.filename).suffix or ".png"
+        dst = ensure_within_project(work_dir / f"{name}{ext}", base_dir=work_dir)
+        dst.write_bytes(await f.read())
+        return dst
+
+    first_p = await _save_opt(first_frame, "first_frame")
+    last_p = await _save_opt(last_frame, "last_frame")
+    eff_seed = int(seed) if int(seed) >= 0 else int(uuid.uuid4().int % 2_000_000_000)
+    eff_length = align_minimax_h3_frames(max(22, min(362, int(length))))
+
+    job_id = f"h3_{uuid.uuid4().hex[:8]}"
+    _JOBS[job_id] = {"job_id": job_id, "type": "direct_h3", "clip_id": clip_id, "status": "created"}
+
+    def _exec() -> dict[str, Any]:
+        import shutil
+
+        vram_mode = os.environ.get("NTV_COMFY_VRAM_MODE") or "highvram"
+        if vram_mode == "auto":
+            vram_mode = "highvram"
+        client = ComfyUIClient(vram_mode=vram_mode)
+        try:
+            client.start(startup_timeout=240)
+            up_first = client.upload_image(first_p, overwrite=True, upload_name=f"{clip_id}_first.png") if first_p else None
+            up_last = client.upload_image(last_p, overwrite=True, upload_name=f"{clip_id}_last.png") if last_p else None
+
+            h3_weights = _resolve_minimax_h3_weights()
+            turbo_lora = "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors" if use_turbo else None
+            eff_steps = 8 if turbo_lora else max(8, min(40, int(steps)))
+
+            wf = build_minimax_h3_fl2va_workflow(
+                positive_prompt=clean_prompt,
+                first_frame_name=up_first,
+                last_frame_name=up_last,
+                width=width,
+                height=height,
+                length=eff_length,
+                steps=eff_steps,
+                seed=eff_seed,
+                unet_name=h3_weights["unet_name"],
+                clip_name=h3_weights["clip_name"],
+                video_vae_name=h3_weights["video_vae_name"],
+                audio_vae_name=h3_weights["audio_vae_name"],
+                turbo_lora_name=turbo_lora,
+                save_native_audio=True,
+                filename_prefix=clip_id,
+            )
+            raw_dir = ensure_within_project(work_dir / "raw", base_dir=work_dir)
+            res = client.run_workflow(wf, raw_dir, timeout_sec=1800)
+            pngs = sorted([Path(p) for p in res["saved_files"] if p.lower().endswith(".png")])
+            auds = sorted([Path(p) for p in res["saved_files"] if p.lower().endswith((".flac", ".wav", ".mp3"))])
+            if not pngs:
+                raise RuntimeError("MiniMax-H3 did not produce any video frames.")
+
+            seq_dir = ensure_within_project(work_dir / "seq", base_dir=work_dir)
+            seq_dir.mkdir(parents=True, exist_ok=True)
+            for idx, p in enumerate(pngs):
+                (seq_dir / f"f_{idx:05d}.png").write_bytes(p.read_bytes())
+
+            vid_only = ensure_within_project(work_dir / f"{clip_id}_vid.mp4", base_dir=work_dir)
+            images_to_mp4(str(seq_dir / "f_%05d.png"), vid_only, fps=24.0, crf=16)
+
+            final_mp4 = ensure_within_project(out_dir / f"{clip_id}.mp4", base_dir=out_dir)
+            if auds:
+                mux_audio_and_subtitles(vid_only, auds[0], final_mp4, burn_subtitles=False)
+            else:
+                shutil.copy2(vid_only, final_mp4)
+
+            pinfo = probe_media(final_mp4)
+            rel = f"outputs/direct_h3/{final_mp4.name}"
+            mode_tag = "fl2va" if (up_first and up_last) else ("i2va" if up_first else "t2va")
+            meta = {
+                "clip_id": clip_id,
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "mode": mode_tag,
+                "prompt": clean_prompt,
+                "resolution": f"{width}x{height}",
+                "frames": len(pngs),
+                "steps": eff_steps,
+                "seed": eff_seed,
+                "duration_sec": pinfo.get("duration_sec"),
+                "has_audio": bool(pinfo.get("has_audio")),
+                "video_relpath": rel,
+                "video_url": f"/api/files?relpath={rel}",
+            }
+            atomic_write_json(out_dir / f"{clip_id}.json", meta)
+            return meta
+        finally:
+            client.stop()
+            shutil.rmtree(work_dir, ignore_errors=True)
+
+    threading.Thread(target=_run_bg_job, args=(job_id, _exec), daemon=True).start()
+    return {"ok": True, "job_id": job_id, "clip_id": clip_id}
+
+
 INDEX_HTML = """<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -311,6 +465,7 @@ INDEX_HTML = """<!DOCTYPE html>
 </header>
 <nav>
   <button class="active" onclick="showTab('tabB', this)">工作流 B｜小说生成短片</button>
+  <button onclick="showTab('tabH3', this)">极速直出｜MiniMax-H3 文生/图生视频</button>
   <button onclick="showTab('tabA', this)">工作流 A｜角色三视图资产</button>
   <button onclick="showTab('tabS', this)">系统状态与安全审计</button>
 </nav>
@@ -379,7 +534,66 @@ INDEX_HTML = """<!DOCTYPE html>
     </div>
     <div class="card">
       <h3>已有项目与成片交付</h3>
+      <div id="projVideos" style="margin-bottom:12px;"></div>
       <pre id="projList">加载中...</pre>
+    </div>
+  </section>
+
+  <section id="tabH3" class="panel">
+    <div class="card">
+      <h3>MiniMax-H3 满血极速直出（纯文本 T2VA / 首帧 I2VA / 首尾帧 FL2VA · 带原生同步音效）</h3>
+      <p style="color:var(--muted);font-size:13px;margin-top:0;">跳过 DeepSeek 分镜与角色 LoRA，直接输入中英文提示词（可同时写画面、运镜、人物对白与环境音效），由 H200 满血 MiniMax-H3 直接生成高清有声视频。</p>
+      <label>视频提示词（支持中文或英文，可包含台词与音效描述）</label>
+      <textarea id="h3Prompt" placeholder="例如：黄昏细雨中的上海街头，一名穿深蓝色风衣的年轻女子撑着透明雨伞缓缓回头微笑，轻声说：“好久不见。”雨水滴落伞面的沙沙声与远处柔和的城市车流声，35mm 电影胶片质感，ARRI Alexa 拍摄，浅景深缓推镜头。"></textarea>
+      <div class="grid">
+        <div>
+          <label>画面尺寸（分辨率）</label>
+          <select id="h3Res">
+            <option value="1344x768" selected>1344×768（16:9 电影横屏 · 满血原生）</option>
+            <option value="768x1344">768×1344（9:16 竖屏短视频）</option>
+            <option value="1024x1024">1024×1024（1:1 方形）</option>
+          </select>
+        </div>
+        <div>
+          <label>视频时长（24fps · 自动对齐 17k+5 帧格）</label>
+          <select id="h3Len">
+            <option value="124" selected>约 5.2 秒（124 帧 · 推荐默认）</option>
+            <option value="158">约 6.6 秒（158 帧）</option>
+            <option value="209">约 8.7 秒（209 帧）</option>
+            <option value="243">约 10.1 秒（243 帧）</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>采样步数（20 步为官方满血质量）</label>
+          <input id="h3Steps" type="number" value="20" min="8" max="40" />
+        </div>
+        <div>
+          <label>随机种子（-1 为每次随机）</label>
+          <input id="h3Seed" type="number" value="-1" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>可选首帧图片（不传 = 纯文生有声视频）</label>
+          <input type="file" id="h3First" accept="image/*" />
+        </div>
+        <div>
+          <label>可选尾帧图片（与首帧同时传 = 首尾帧平滑过渡）</label>
+          <input type="file" id="h3Last" accept="image/*" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn" onclick="runDirectH3()">立即生成满血有声视频</button>
+        <button class="btn secondary" onclick="refreshDirectH3()">刷新直出视频库</button>
+      </div>
+      <div id="h3PlayerBox" style="margin-top:14px;"></div>
+      <pre id="h3Out">等待任务提交...</pre>
+    </div>
+    <div class="card">
+      <h3>已生成的极速直出视频</h3>
+      <div id="h3Gallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;"></div>
     </div>
   </section>
 
@@ -449,6 +663,63 @@ async function refreshChars(){
 async function refreshProjects(){
   const r = await fetch('/api/projects'); const d = await r.json();
   document.getElementById('projList').textContent = JSON.stringify(d, null, 2);
+  const box = document.getElementById('projVideos');
+  if(!box) return;
+  box.innerHTML = '';
+  (d.projects || []).forEach(p => {
+    if(p.has_delivery){
+      const subUrl = `/api/files?relpath=projects/${encodeURIComponent(p.project_id)}/deliverables/final_1080p_subbed.mp4`;
+      const clnUrl = `/api/files?relpath=projects/${encodeURIComponent(p.project_id)}/deliverables/final_1080p_clean.mp4`;
+      const div = document.createElement('div');
+      div.style.cssText = 'margin-bottom:14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#0e121a;';
+      div.innerHTML = `<div style="margin-bottom:8px;font-weight:600;">${p.project_id} · 成片已交付 <a href="${subUrl}" target="_blank" style="color:#6ea8fe;margin-left:10px;">打开/下载带字幕版</a> <a href="${clnUrl}" target="_blank" style="color:#6ea8fe;margin-left:10px;">无字幕版</a></div><video controls style="width:100%;max-height:420px;border-radius:8px;background:#000;" src="${subUrl}"></video>`;
+      box.appendChild(div);
+    }
+  });
+}
+async function refreshDirectH3(){
+  const r = await fetch('/api/direct_h3/list'); const d = await r.json();
+  const gal = document.getElementById('h3Gallery');
+  if(!gal) return;
+  gal.innerHTML = '';
+  const clips = d.clips || [];
+  if(!clips.length){ gal.innerHTML = '<div style="color:var(--muted);font-size:13px;">暂无直出视频，在上方输入提示词即可生成。</div>'; return; }
+  clips.forEach(c => {
+    const card = document.createElement('div');
+    card.style.cssText = 'padding:12px;border:1px solid var(--border);border-radius:10px;background:#0e121a;';
+    card.innerHTML = `<video controls style="width:100%;border-radius:8px;background:#000;" src="${c.video_url}"></video>` +
+      `<div style="margin-top:8px;font-size:12px;color:var(--muted);">${c.clip_id} | ${c.mode} | ${c.resolution || ''} | ${c.duration_sec || '?'}s | ${c.size_mb}MB</div>` +
+      `<div style="margin-top:4px;font-size:13px;white-space:pre-wrap;word-break:break-word;">${(c.prompt || '').replace(/</g,'&lt;')}</div>` +
+      `<a href="${c.video_url}" download="${c.clip_id}.mp4" style="display:inline-block;margin-top:8px;color:#6ea8fe;font-size:13px;">下载 MP4</a>`;
+    gal.appendChild(card);
+  });
+}
+async function runDirectH3(){
+  const fd = new FormData();
+  fd.append('prompt', document.getElementById('h3Prompt').value.trim());
+  fd.append('resolution', document.getElementById('h3Res').value);
+  fd.append('length', document.getElementById('h3Len').value);
+  fd.append('steps', document.getElementById('h3Steps').value);
+  fd.append('seed', document.getElementById('h3Seed').value);
+  if(document.getElementById('h3First').files[0]) fd.append('first_frame', document.getElementById('h3First').files[0]);
+  if(document.getElementById('h3Last').files[0]) fd.append('last_frame', document.getElementById('h3Last').files[0]);
+  document.getElementById('h3PlayerBox').innerHTML = '';
+  const r = await fetch('/api/direct_h3/run', {method:'POST', body:fd});
+  const d = await r.json();
+  document.getElementById('h3Out').textContent = JSON.stringify(d, null, 2);
+  if(d.job_id){
+    const timer = setInterval(async ()=>{
+      const jr = await fetch('/api/jobs/' + d.job_id); const jd = await jr.json();
+      document.getElementById('h3Out').textContent = JSON.stringify(jd, null, 2);
+      if(jd.status === 'completed'){
+        clearInterval(timer);
+        if(jd.result && jd.result.video_url){
+          document.getElementById('h3PlayerBox').innerHTML = `<video controls autoplay style="width:100%;max-height:460px;border-radius:8px;background:#000;" src="${jd.result.video_url}"></video><div style="margin-top:6px;"><a href="${jd.result.video_url}" download="${jd.result.clip_id}.mp4" style="color:#6ea8fe;">下载本次生成的 MP4</a></div>`;
+        }
+        refreshDirectH3();
+      } else if(jd.status === 'failed'){ clearInterval(timer); }
+    }, 2500);
+  }
 }
 async function pollJob(jobId, targetEl){
   const el = document.getElementById(targetEl);
@@ -505,7 +776,7 @@ async function runWorkflowA(){
   document.getElementById('wfaOut').textContent = JSON.stringify(d, null, 2);
   if(d.job_id) pollJob(d.job_id, 'wfaOut');
 }
-refreshSystem(); refreshChars(); refreshProjects();
+refreshSystem(); refreshChars(); refreshProjects(); refreshDirectH3();
 </script>
 </body>
 </html>
