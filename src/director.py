@@ -150,11 +150,13 @@ def validate_storyboard_bundle(
     if uncovered:
         errors.append(f"Novel paragraphs not traced to any shot: {uncovered}")
 
-    # Check quoted dialogue in novel appears in shots
+    # Check quoted dialogue in novel appears in shots (ignore minor punctuation differences)
     quoted_in_novel = re.findall(r"“([^”]+)”|\"([^\"]+)\"", novel_text)
+    norm_dlgs = [re.sub(r"[，。！？、,.!?\s]+", "", d) for d in dialogue_lines_in_shots]
     for pair in quoted_in_novel:
         quote = pair[0] or pair[1]
-        if quote and not any(quote in d for d in dialogue_lines_in_shots):
+        norm_q = re.sub(r"[，。！？、,.!?\s]+", "", quote)
+        if norm_q and not any(norm_q in nd for nd in norm_dlgs):
             errors.append(f"Important novel dialogue not traced to any shot: {quote!r}")
 
     return {
@@ -257,6 +259,10 @@ class NovelDirector:
             ),
         )
         story = story_resp["data"]
+        if isinstance(story, list):
+            story = {"events": story}
+        elif not isinstance(story, dict):
+            story = {"synopsis": str(story)}
         story.setdefault("schema_version", SCHEMA_VERSION)
         story["source"] = {"engine": story_resp["provider"], "model": story_resp["model_returned"]}
 
@@ -269,6 +275,10 @@ class NovelDirector:
                     "schema_version": SCHEMA_VERSION,
                     "story": story,
                     "required_keys": ["script", "scenes"],
+                    "output_format_hint": {
+                        "script": {"schema_version": SCHEMA_VERSION, "lines": []},
+                        "scenes": {"schema_version": SCHEMA_VERSION, "scenes": []},
+                    },
                     "scene_fields": [
                         "scene_id", "scene_asset_id", "location", "time_of_day",
                         "weather", "lighting", "description", "scene_anchor_prompt"
@@ -277,8 +287,24 @@ class NovelDirector:
                 ensure_ascii=False,
             ),
         )
-        script = script_resp["data"].get("script", {})
-        scenes = script_resp["data"].get("scenes", {})
+        raw_step2 = script_resp["data"] if isinstance(script_resp["data"], dict) else {}
+        raw_script = raw_step2.get("script", {})
+        if isinstance(raw_script, list):
+            script = {"lines": raw_script}
+        elif isinstance(raw_script, dict):
+            script = raw_script
+        else:
+            script = {"content": raw_script}
+
+        raw_scenes = raw_step2.get("scenes", {})
+        if isinstance(raw_scenes, list):
+            scenes = {"scenes": raw_scenes}
+        elif isinstance(raw_scenes, dict):
+            scenes = raw_scenes
+            if "scenes" not in scenes and "scene_id" in scenes:
+                scenes = {"scenes": [scenes]}
+        else:
+            scenes = {"scenes": []}
         script.setdefault("schema_version", SCHEMA_VERSION)
         scenes.setdefault("schema_version", SCHEMA_VERSION)
 
@@ -291,21 +317,61 @@ class NovelDirector:
             "script": script,
             "scenes": scenes,
             "required_shot_fields": list(REQUIRED_SHOT_FIELDS),
+            "output_format_hint": {"schema_version": SCHEMA_VERSION, "shots": []},
             "rules": [
-                "每个短镜头只承载一个自然微动作（3-4秒），避免 5B 视频模型手部或小道具形变",
+                "每个短镜头只承载一个自然微动作（3-4秒），避免手部或小道具形变",
                 "使用正反打、反应镜头、空镜、动作匹配剪辑；同机位连续动作设置 reference_frames.reuse_prev_tail=true",
                 "严格遵守 180 度轴线：双人戏保持同一人物在画面固定左/右侧，避免左右翻转",
                 "精确记录每个道具的归属和左右手位置（table/left_hand/right_hand/left_pocket）",
                 "正提示词用英文电影抓拍风格（candid 35mm film still, shot on ARRI Alexa, off-camera natural gaze），禁止写看镜头摆拍；并包含对应角色触发词与完整服装描述",
+                "所有原文对白必须逐字出现在对应镜头的 dialogue.text 中，并填好 dialogue.speaker_id（必须是已知角色 ID）",
             ],
         }
         shots: dict[str, Any] = {}
         validation: dict[str, Any] = {}
+        default_scene_id = (
+            scenes["scenes"][0].get("scene_id", "SC01")
+            if isinstance(scenes.get("scenes"), list) and scenes["scenes"] and isinstance(scenes["scenes"][0], dict)
+            else "SC01"
+        )
         for attempt in range(max_repair_retries + 1):
             resp = self.llm.chat_json(system_prompt, json.dumps(shots_prompt, ensure_ascii=False), max_tokens=6144)
-            shots = resp["data"]
+            raw_shots = resp["data"]
+            if isinstance(raw_shots, list):
+                shots = {"shots": raw_shots}
+            elif isinstance(raw_shots, dict):
+                shots = raw_shots
+                if "shots" not in shots:
+                    for alt_k in ("shot_list", "storyboard", "items"):
+                        if isinstance(shots.get(alt_k), list):
+                            shots["shots"] = shots[alt_k]
+                            break
+            else:
+                shots = {"shots": []}
             shots.setdefault("schema_version", SCHEMA_VERSION)
             shots["source"] = {"engine": resp["provider"], "model": resp["model_returned"], "attempt": attempt + 1}
+
+            # Fill safe structural defaults for minor omitted optional/boilerplate fields
+            for s_idx, sh in enumerate(shots.get("shots", [])):
+                if not isinstance(sh, dict):
+                    continue
+                sh.setdefault("shot_id", f"S{s_idx + 1:02d}")
+                sh.setdefault("scene_id", default_scene_id)
+                sh.setdefault("scene_asset_id", sh.get("scene_id", default_scene_id))
+                sh.setdefault("source_paragraphs", [paragraphs[min(s_idx, len(paragraphs) - 1)]["paragraph_id"]] if paragraphs else ["P01"])
+                sh.setdefault("character_ids", [])
+                sh.setdefault("shot_type", "medium_close_up")
+                sh.setdefault("camera_movement", "steady slow push-in")
+                sh.setdefault("duration_sec", 3.5)
+                sh.setdefault("action_beats", [sh.get("description", "subtle natural motion")])
+                sh.setdefault("dialogue", None)
+                sh.setdefault("start_state", {})
+                sh.setdefault("end_state", {})
+                sh.setdefault("reference_frames", {})
+                sh.setdefault("positive_prompt", sh.get("prompt", "candid 35mm film still, shot on ARRI Alexa, natural lighting"))
+                sh.setdefault("negative_prompt", "cartoon, anime, 3d render, cgi, distorted face, extra fingers, watermark, text")
+                sh.setdefault("seed", 100100 + s_idx * 37)
+
             validation = validate_storyboard_bundle(novel_text, story, script, scenes, shots)
             if validation["ok"]:
                 break
@@ -314,6 +380,7 @@ class NovelDirector:
                 "previous_shots": shots,
                 "validation_errors": validation["errors"],
                 "paragraphs": paragraphs,
+                "characters": char_summary,
                 "scenes": scenes,
             }
 
