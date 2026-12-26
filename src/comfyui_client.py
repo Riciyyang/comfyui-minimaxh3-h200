@@ -114,15 +114,16 @@ class ComfyUIClient:
             "--max-concurrent-workflows", "1",
         ]
         eff_vram = (self.vram_mode or "").strip().lower()
-        if eff_vram in ("", "auto"):
-            gpu_vram = query_gpu_stats().get("vram_total_mib", 0.0)
+        gpu_vram = query_gpu_stats().get("vram_total_mib", 0.0)
+        if eff_vram in ("", "auto") or (gpu_vram >= 110000 and eff_vram == "normalvram"):
             eff_vram = "highvram" if gpu_vram >= 110000 else "normalvram"
         if eff_vram in ("lowvram", "novram", "highvram", "gpu-only", "cpu"):
             cmd.append(f"--{eff_vram}")
-        if eff_vram in ("highvram", "gpu-only"):
+        on_cloud_volume = bool((os.environ.get("NTV_MODELS_DIR") or "").strip()) or os.path.isdir("/workspace-global")
+        if eff_vram in ("highvram", "gpu-only") or on_cloud_volume:
             cmd.append("--disable-dynamic-vram")
         # Cloud Global Volume / FUSE filesystems thrash catastrophically under safetensors mmap random page-faults
-        if (os.environ.get("NTV_MODELS_DIR") or "").strip() or os.path.isdir("/workspace-global"):
+        if on_cloud_volume:
             cmd.append("--disable-mmap")
         cmd.extend(self.extra_args)
 

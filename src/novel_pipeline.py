@@ -596,7 +596,7 @@ class NovelToVideoPipeline:
             # Phase A: Per-Scene Master Anchors + SDXL/RealVisXL Keyframes
             need_kf = [st for st in shot_states.values() if not st["kf_ok"]]
             if need_kf:
-                client = ComfyUIClient(vram_mode="normalvram")
+                client = ComfyUIClient(vram_mode="auto")
                 try:
                     client.start(startup_timeout=180)
 
