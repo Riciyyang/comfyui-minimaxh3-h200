@@ -46,9 +46,16 @@ def ensure_within_project(
     allow_nonexistent: bool = True,
     reject_reparse_points: bool = True,
 ) -> Path:
-    """Resolve `target` and verify it stays strictly within PROJECT_ROOT (and optional `base_dir`)."""
+    """Resolve `target` and verify it stays strictly within PROJECT_ROOT (or NTV_MODELS_DIR in cloud dual-volume mode)."""
     root = get_project_root()
     root_real = Path(os.path.realpath(root))
+    allowed_roots: list[Path] = [root_real]
+    ext_models = (os.environ.get("NTV_MODELS_DIR") or "").strip()
+    if base_dir is None and ext_models:
+        ext_real = Path(os.path.realpath(ext_models))
+        if ext_real not in allowed_roots:
+            allowed_roots.append(ext_real)
+
     base = root_real if base_dir is None else Path(os.path.realpath(base_dir))
 
     try:
@@ -64,24 +71,28 @@ def ensure_within_project(
     else:
         candidate = base / raw
 
-    # Reject any symlink or Windows directory junction along the candidate path inside project
-    if reject_reparse_points:
-        # Walk components from project root downward if path is lexicographically under root
-        norm_cand = Path(os.path.normpath(str(candidate)))
-        try:
-            rel_parts = norm_cand.relative_to(root_real).parts
-        except ValueError:
-            # Might be different case on Windows; check with casefolded comparison
+    def _match_root(p: Path) -> Path | None:
+        for ar in allowed_roots:
             try:
-                common_norm = os.path.commonpath([str(root_real).lower(), str(norm_cand).lower()])
-            except ValueError as exc:
-                raise PathEscapeError(f"Path escapes PROJECT_ROOT (different drive): {target}") from exc
-            if common_norm != str(root_real).lower():
-                raise PathEscapeError(f"Path escapes PROJECT_ROOT: {target} -> {norm_cand}")
-            rel_str = str(norm_cand)[len(str(root_real)):].lstrip("\\/")
+                if os.path.commonpath([str(ar).lower(), str(p).lower()]) == str(ar).lower():
+                    return ar
+            except ValueError:
+                continue
+        return None
+
+    # Reject any symlink or Windows directory junction along the candidate path inside allowed roots
+    if reject_reparse_points:
+        norm_cand = Path(os.path.normpath(str(candidate)))
+        matched_ar = _match_root(norm_cand)
+        if matched_ar is None:
+            raise PathEscapeError(f"Path escapes PROJECT_ROOT: {target} -> {norm_cand}")
+        try:
+            rel_parts = norm_cand.relative_to(matched_ar).parts
+        except ValueError:
+            rel_str = str(norm_cand)[len(str(matched_ar)):].lstrip("\\/")
             rel_parts = Path(rel_str).parts if rel_str else ()
 
-        cur = root_real
+        cur = matched_ar
         for part in rel_parts:
             cur = cur / part
             if cur.exists() or os.path.lexists(cur):
@@ -89,12 +100,7 @@ def ensure_within_project(
                     raise PathEscapeError(f"Symlink or Windows junction forbidden inside PROJECT_ROOT: {cur}")
 
     resolved = Path(os.path.realpath(candidate))
-    try:
-        common = Path(os.path.commonpath([str(root_real), str(resolved)]))
-    except ValueError as exc:
-        raise PathEscapeError(f"Resolved path escapes PROJECT_ROOT (drive mismatch): {target} -> {resolved}") from exc
-
-    if common != root_real:
+    if _match_root(resolved) is None:
         raise PathEscapeError(f"Resolved path escapes PROJECT_ROOT: {target} -> {resolved}")
 
     if base != root_real:
