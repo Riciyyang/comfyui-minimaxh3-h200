@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from src.env_isolation import configure_project_env
+from src.gpu_monitor import query_gpu_stats
 from src.paths import atomic_write_bytes, ensure_within_project, get_project_root
 
 
@@ -112,8 +113,17 @@ class ComfyUIClient:
             "--disable-partner-nodes",
             "--max-concurrent-workflows", "1",
         ]
-        if self.vram_mode in ("lowvram", "novram", "highvram", "gpu-only", "cpu"):
-            cmd.append(f"--{self.vram_mode}")
+        eff_vram = (self.vram_mode or "").strip().lower()
+        if eff_vram in ("", "auto"):
+            gpu_vram = query_gpu_stats().get("vram_total_mib", 0.0)
+            eff_vram = "highvram" if gpu_vram >= 110000 else "normalvram"
+        if eff_vram in ("lowvram", "novram", "highvram", "gpu-only", "cpu"):
+            cmd.append(f"--{eff_vram}")
+        if eff_vram in ("highvram", "gpu-only"):
+            cmd.append("--disable-dynamic-vram")
+        # Cloud Global Volume / FUSE filesystems thrash catastrophically under safetensors mmap random page-faults
+        if (os.environ.get("NTV_MODELS_DIR") or "").strip() or os.path.isdir("/workspace-global"):
+            cmd.append("--disable-mmap")
         cmd.extend(self.extra_args)
 
         env = os.environ.copy()

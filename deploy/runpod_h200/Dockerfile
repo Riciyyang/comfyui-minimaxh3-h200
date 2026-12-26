@@ -35,7 +35,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN python3.12 -m venv /opt/venv_comfyui \
     && /opt/venv_comfyui/bin/pip install --upgrade pip wheel setuptools \
     && /opt/venv_comfyui/bin/pip install \
-        --index-url https://download.pytorch.org/whl/cu128 \
+        --index-url https://download.pytorch.org/whl/cu130 \
         torch torchvision torchaudio
 
 # 2b. Clone ComfyUI 0.49+ (native MiniMax H3 nodes) & audited custom nodes at pinned commits
@@ -52,24 +52,24 @@ RUN git clone https://github.com/comfyanonymous/ComfyUI.git /opt/ntv_app/ComfyUI
 
 # 2c. ComfyUI core requirements + NovelToVideo Web UI / pipeline / JupyterLab deps
 RUN /opt/venv_comfyui/bin/pip install \
-        --extra-index-url https://download.pytorch.org/whl/cu128 \
+        --extra-index-url https://download.pytorch.org/whl/cu130 \
         -r /opt/ntv_app/ComfyUI/requirements.txt \
     && /opt/venv_comfyui/bin/pip install \
-        --extra-index-url https://download.pytorch.org/whl/cu128 \
+        --extra-index-url https://download.pytorch.org/whl/cu130 \
         fastapi uvicorn python-multipart opencv-python-headless \
         onnxruntime-gpu gguf protobuf accelerate diffusers jupyterlab \
     && /opt/venv_comfyui/bin/python -c "import importlib.metadata as m, torch, av, fastapi, diffusers, transformers; print('venv_comfyui OK:', torch.__version__, 'comfy-kitchen:', m.version('comfy-kitchen'), 'comfy-aimdo:', m.version('comfy-aimdo'), 'ort:', m.version('onnxruntime-gpu'))"
 
-# 3a. Isolated Audio + Lip-Sync venv: PyTorch CUDA 12.8 base layer
+# 3a. Isolated Audio + Lip-Sync venv: PyTorch CUDA 13.0 base layer
 RUN python3.12 -m venv /opt/venv_audio \
     && /opt/venv_audio/bin/pip install --upgrade pip wheel setuptools \
     && /opt/venv_audio/bin/pip install \
-        --index-url https://download.pytorch.org/whl/cu128 \
+        --index-url https://download.pytorch.org/whl/cu130 \
         torch torchvision torchaudio
 
 # 3b. Qwen3-TTS + MuseTalk 1.5 deps (pinned transformers 4.57.3 + diffusers 0.39.0 to match verified lock)
 RUN /opt/venv_audio/bin/pip install \
-        --extra-index-url https://download.pytorch.org/whl/cu128 \
+        --extra-index-url https://download.pytorch.org/whl/cu130 \
         qwen-tts "transformers==4.57.3" "diffusers==0.39.0" accelerate einops soundfile \
         numpy opencv-python-headless onnxruntime-gpu safetensors scipy \
     && /opt/venv_audio/bin/python -c "import importlib.metadata as m, torch, qwen_tts, diffusers, transformers, soundfile; print('venv_audio OK:', torch.__version__, transformers.__version__, 'ort:', m.version('onnxruntime-gpu'))"

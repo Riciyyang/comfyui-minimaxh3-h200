@@ -779,7 +779,8 @@ class NovelToVideoPipeline:
             need_vid = [st for st in shot_states.values() if st["kf_ok"] and not st["vid_ok"]]
             if need_vid:
                 is_h3 = video_engine.startswith("minimax_h3")
-                vram_mode = os.environ.get("NTV_COMFY_VRAM_MODE") or ("highvram" if is_h3 else "normalvram")
+                raw_vm = (os.environ.get("NTV_COMFY_VRAM_MODE") or "").strip().lower()
+                vram_mode = raw_vm if (raw_vm and raw_vm != "auto") else ("highvram" if is_h3 else "normalvram")
                 client = ComfyUIClient(vram_mode=vram_mode)
                 try:
                     client.start(startup_timeout=240)
@@ -849,7 +850,7 @@ class NovelToVideoPipeline:
                             if fdir.exists():
                                 shutil.rmtree(fdir, ignore_errors=True)
                             with monitor_resources(f"minimax_h3_{sid}_r{round_idx}") as m_h3:
-                                wres = client.run_workflow(h3_wf, fdir, timeout_sec=1800)
+                                wres = client.run_workflow(h3_wf, fdir, timeout_sec=2400)
                             state["stage_metrics"].append(m_h3.to_dict())
                             pngs = sorted([Path(p) for p in wres["saved_files"] if p.lower().endswith(".png")])
                             auds = sorted([Path(p) for p in wres["saved_files"] if p.lower().endswith((".flac", ".wav", ".mp3"))])
