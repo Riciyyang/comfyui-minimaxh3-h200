@@ -32,6 +32,10 @@ class ContinuityConflict:
         }
 
 
+def _as_dict(val: Any) -> dict[str, Any]:
+    return val if isinstance(val, dict) else {}
+
+
 def validate_continuity(shots_doc: dict[str, Any], scenes_doc: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     """Validate planned state transitions across shots and detect causal/prop/hand/wardrobe/location conflicts."""
     shots = shots_doc.get("shots", [])
@@ -41,10 +45,12 @@ def validate_continuity(shots_doc: dict[str, Any], scenes_doc: Optional[dict[str
     prev_end: dict[str, Any] = {}
 
     for shot in shots:
+        if not isinstance(shot, dict):
+            continue
         sid = shot["shot_id"]
-        start_state = shot.get("start_state", {})
-        end_state = shot.get("end_state", {})
-        transition = shot.get("transition", {})
+        start_state = _as_dict(shot.get("start_state"))
+        end_state = _as_dict(shot.get("end_state"))
+        transition = _as_dict(shot.get("transition"))
         trans_type = transition.get("type", "continuous")
         has_narrative_jump = trans_type in ("scene_change", "time_jump", "cut_scene")
 
@@ -70,10 +76,10 @@ def validate_continuity(shots_doc: dict[str, Any], scenes_doc: Optional[dict[str
                     )
 
             # 2. Wardrobe continuity per character
-            prev_chars = prev_end.get("characters", {})
-            curr_chars = start_state.get("characters", {})
+            prev_chars = _as_dict(prev_end.get("characters"))
+            curr_chars = _as_dict(start_state.get("characters"))
             for cid, cinfo in curr_chars.items():
-                if cid in prev_chars:
+                if cid in prev_chars and isinstance(prev_chars[cid], dict) and isinstance(cinfo, dict):
                     p_wardrobe = prev_chars[cid].get("wardrobe")
                     c_wardrobe = cinfo.get("wardrobe")
                     if p_wardrobe and c_wardrobe and p_wardrobe != c_wardrobe and trans_type != "time_jump":
@@ -112,10 +118,10 @@ def validate_continuity(shots_doc: dict[str, Any], scenes_doc: Optional[dict[str
                         )
 
             # 3. Prop location & ownership continuity
-            prev_props = prev_end.get("props", {})
-            curr_props = start_state.get("props", {})
+            prev_props = _as_dict(prev_end.get("props"))
+            curr_props = _as_dict(start_state.get("props"))
             for pid, cprop in curr_props.items():
-                if pid in prev_props:
+                if pid in prev_props and isinstance(prev_props[pid], dict) and isinstance(cprop, dict):
                     pprop = prev_props[pid]
                     if pprop.get("holder_id") != cprop.get("holder_id") or pprop.get("location") != cprop.get("location"):
                         if not has_narrative_jump or (
@@ -141,10 +147,10 @@ def validate_continuity(shots_doc: dict[str, Any], scenes_doc: Optional[dict[str
                             )
 
         # 4. Internal consistency between shot's start_state and prop_ownership / prompt mentions
-        start_props = start_state.get("props", {})
-        shot_ownership = shot.get("prop_ownership", {})
+        start_props = _as_dict(start_state.get("props"))
+        shot_ownership = _as_dict(shot.get("prop_ownership"))
         for pid, own in shot_ownership.items():
-            if pid in start_props:
+            if pid in start_props and isinstance(own, dict) and isinstance(start_props[pid], dict):
                 sp = start_props[pid]
                 if own.get("initial_hand") and sp.get("location") in ("left_hand", "right_hand"):
                     if own["initial_hand"] != sp["location"]:

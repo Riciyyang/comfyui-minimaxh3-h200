@@ -10,6 +10,7 @@ import json
 import os
 import threading
 import time
+import traceback
 import uuid
 from pathlib import Path
 from typing import Any, Optional
@@ -48,6 +49,8 @@ def _run_bg_job(job_id: str, fn, *args, **kwargs) -> None:
         except Exception as exc:
             _JOBS[job_id]["status"] = "failed"
             _JOBS[job_id]["error"] = str(exc)
+            _JOBS[job_id]["traceback"] = traceback.format_exc()
+            traceback.print_exc()
         finally:
             _JOBS[job_id]["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 

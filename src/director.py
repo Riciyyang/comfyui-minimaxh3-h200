@@ -126,6 +126,9 @@ def validate_storyboard_bundle(
     dialogue_lines_in_shots: list[str] = []
 
     for idx, sh in enumerate(shot_list):
+        if not isinstance(sh, dict):
+            errors.append(f"Shot at index {idx} must be a JSON object")
+            continue
         sid = sh.get("shot_id", f"index_{idx}")
         for field in REQUIRED_SHOT_FIELDS:
             if field not in sh:
@@ -135,16 +138,21 @@ def validate_storyboard_bundle(
         dur = sh.get("duration_sec", 0)
         if not isinstance(dur, (int, float)) or dur <= 0:
             errors.append(f"Shot {sid} has invalid duration_sec={dur!r}")
-        for pid in sh.get("source_paragraphs", []):
+        src_pids = sh.get("source_paragraphs", [])
+        if isinstance(src_pids, str):
+            src_pids = [src_pids]
+        for pid in src_pids:
             if pid not in valid_pids:
                 errors.append(f"Shot {sid} references unknown paragraph_id {pid!r}")
             else:
                 covered_pids.add(pid)
-        dlg = sh.get("dialogue") or {}
-        if dlg.get("text"):
+        dlg = sh.get("dialogue")
+        if isinstance(dlg, dict) and dlg.get("text"):
             if not dlg.get("speaker_id"):
                 errors.append(f"Shot {sid} has dialogue text but missing speaker_id")
-            dialogue_lines_in_shots.append(dlg["text"])
+            dialogue_lines_in_shots.append(str(dlg["text"]))
+        elif isinstance(dlg, str) and dlg.strip():
+            errors.append(f"Shot {sid} dialogue must be an object {{speaker_id, text}}")
 
     uncovered = sorted(valid_pids - covered_pids)
     if uncovered:
@@ -351,24 +359,60 @@ class NovelDirector:
             shots.setdefault("schema_version", SCHEMA_VERSION)
             shots["source"] = {"engine": resp["provider"], "model": resp["model_returned"], "attempt": attempt + 1}
 
-            # Fill safe structural defaults for minor omitted optional/boilerplate fields
+            # Fill safe structural defaults & normalize LLM string/list coercions
+            known_cids = list(char_summary.keys())
             for s_idx, sh in enumerate(shots.get("shots", [])):
                 if not isinstance(sh, dict):
                     continue
                 sh.setdefault("shot_id", f"S{s_idx + 1:02d}")
                 sh.setdefault("scene_id", default_scene_id)
                 sh.setdefault("scene_asset_id", sh.get("scene_id", default_scene_id))
-                sh.setdefault("source_paragraphs", [paragraphs[min(s_idx, len(paragraphs) - 1)]["paragraph_id"]] if paragraphs else ["P01"])
-                sh.setdefault("character_ids", [])
+                spids = sh.get("source_paragraphs")
+                if isinstance(spids, str):
+                    sh["source_paragraphs"] = [spids]
+                elif not isinstance(spids, list) or not spids:
+                    sh["source_paragraphs"] = [paragraphs[min(s_idx, len(paragraphs) - 1)]["paragraph_id"]] if paragraphs else ["P01"]
+                cids_raw = sh.get("character_ids")
+                if isinstance(cids_raw, str):
+                    sh["character_ids"] = [cids_raw] if cids_raw.strip() else []
+                elif not isinstance(cids_raw, list):
+                    sh["character_ids"] = []
                 sh.setdefault("shot_type", "medium_close_up")
                 sh.setdefault("camera_movement", "steady slow push-in")
-                sh.setdefault("duration_sec", 3.5)
-                sh.setdefault("action_beats", [sh.get("description", "subtle natural motion")])
-                sh.setdefault("dialogue", None)
-                sh.setdefault("start_state", {})
-                sh.setdefault("end_state", {})
-                sh.setdefault("reference_frames", {})
-                sh.setdefault("positive_prompt", sh.get("prompt", "candid 35mm film still, shot on ARRI Alexa, natural lighting"))
+                try:
+                    sh["duration_sec"] = float(sh.get("duration_sec", 3.5))
+                except Exception:
+                    sh["duration_sec"] = 3.5
+                beats_raw = sh.get("action_beats")
+                if isinstance(beats_raw, str):
+                    sh["action_beats"] = [beats_raw]
+                elif not isinstance(beats_raw, list) or not beats_raw:
+                    sh["action_beats"] = [str(sh.get("description", "subtle natural motion"))]
+                # Normalize dialogue if LLM emitted plain string or list
+                dlg_raw = sh.get("dialogue")
+                if isinstance(dlg_raw, str):
+                    txt = dlg_raw.strip()
+                    if txt and txt.lower() not in ("none", "null", "无", "无对白", "n/a"):
+                        spk_guess = sh["character_ids"][0] if sh["character_ids"] else (known_cids[0] if known_cids else "")
+                        sh["dialogue"] = {"speaker_id": spk_guess, "text": txt}
+                    else:
+                        sh["dialogue"] = None
+                elif isinstance(dlg_raw, list):
+                    first_d = next((x for x in dlg_raw if isinstance(x, dict) and x.get("text")), None)
+                    sh["dialogue"] = first_d
+                elif not isinstance(dlg_raw, dict):
+                    sh["dialogue"] = None
+                # Normalize dict-typed state fields if LLM emitted plain strings
+                for dict_field in ("start_state", "end_state", "reference_frames", "prop_ownership"):
+                    val = sh.get(dict_field)
+                    if not isinstance(val, dict):
+                        sh[dict_field] = {"note": str(val)} if val else {}
+                tr_val = sh.get("transition")
+                if isinstance(tr_val, str):
+                    sh["transition"] = {"type": tr_val}
+                elif not isinstance(tr_val, dict):
+                    sh["transition"] = {"type": "continuous"}
+                sh.setdefault("positive_prompt", str(sh.get("prompt", "candid 35mm film still, shot on ARRI Alexa, natural lighting")))
                 sh.setdefault("negative_prompt", "cartoon, anime, 3d render, cgi, distorted face, extra fingers, watermark, text")
                 sh.setdefault("seed", 100100 + s_idx * 37)
 
